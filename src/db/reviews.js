@@ -43,7 +43,7 @@ export function saveReviews(projectId, source, reviews) {
 }
 
 export function isEdited(review) {
-  return review.text !== review.source_text || review.author !== review.source_author;
+  return review.text !== review.source_text || review.author !== review.source_author || review.rating !== review.source_rating;
 }
 
 function conditions(projectId, { status, sources, ratings, search, changed }) {
@@ -106,8 +106,9 @@ export function findNextDraft(projectId, exceptId) {
     .get(projectId, exceptId);
 }
 
-export function updateReviewText(id, { author, text }) {
-  db.prepare(`UPDATE reviews SET author = ?, text = ?, source_changed = 0, updated_at = datetime('now') WHERE id = ?`).run(author, text, id);
+export function updateReview(id, { author, text, rating }) {
+  db.prepare(`UPDATE reviews SET author = ?, text = ?, rating = ?, source_changed = 0, updated_at = datetime('now') WHERE id = ?`)
+    .run(author, text, rating, id);
 }
 
 export function takeSourceVersion(id) {

@@ -61,6 +61,17 @@ test('API по умолчанию отдаёт только опубликова
   assert.equal((await api('one', 'GET', '/reviews?status=all')).data.length, 3);
 });
 
+test('оценка меняется через API и проверяется', async () => {
+  const id = clinics.two.ids[0];
+  const patch = async (rating) => api('two', 'PATCH', `/reviews/${id}`, { rating });
+  assert.deepEqual([(await patch(3.5)).data.rating, (await patch(null)).data.rating], [3.5, null]);
+  for (const rating of [0, 6, 4.2, 'пять', [5], true]) {
+    assert.equal((await patch(rating)).error?.fields.rating !== undefined, true, String(rating));
+  }
+  const { data } = await api('two', 'PATCH', `/reviews/${id}`, { text: 'Только текст' });
+  assert.deepEqual([data.rating, data.original.rating, data.isEdited], [null, 5, true]);
+});
+
 test('чужой проект через API недоступен', async () => {
   const [id] = clinics.one.ids;
   assert.equal((await api('two', 'GET', `/reviews/${id}`)).status, 404);
@@ -101,9 +112,9 @@ test('вход, страницы и модерация в админке', async
 
   const [, second, third] = clinics.one.ids;
   assert.equal((await page(`/reviews/${second}`)).status, 200);
-  await page(`/reviews/${second}`, { author: 'Анна', text: 'Правка', action: 'published' });
+  await page(`/reviews/${second}`, { author: 'Анна', text: 'Правка', rating: '4', action: 'published' });
   const { data } = await api('one', 'GET', `/reviews/${second}`);
-  assert.deepEqual([data.status, data.author, data.text], ['published', 'Анна', 'Правка']);
+  assert.deepEqual([data.status, data.author, data.text, data.rating], ['published', 'Анна', 'Правка', 4]);
 
   const bulk = await page('/reviews/status', { ids: String(third), to: 'rejected', status: 'draft' });
   assert.equal(bulk.headers.get('location'), '/reviews?status=draft&done=1');

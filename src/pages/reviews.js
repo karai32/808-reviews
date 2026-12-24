@@ -2,11 +2,12 @@ import { findNextDraft, findReviewById } from '../db/reviews.js';
 import { listUrl, toList } from '../logic/lists.js';
 import {
   cleanFilters,
-  cleanReviewText,
+  cleanReview,
   isSort,
   listReviews,
+  RATING_CHOICES,
   RATINGS,
-  saveReviewText,
+  saveReview,
   setReviewsStatus,
   SORTS,
   statusById,
@@ -40,7 +41,8 @@ function showReview(request, reply, review, options) {
   return reply.view('reviews/show.ejs', {
     title: `Отзыв #${review.id} - ${request.project.name}`,
     review,
-    form: { author: review.author, text: review.text },
+    form: { author: review.author, text: review.text, rating: review.rating },
+    ratingChoices: [...new Set([...RATING_CHOICES, review.rating])].filter((rating) => rating !== null).sort((a, b) => b - a),
     errors: [],
     notice: '',
     nextDraft: findNextDraft(request.project.id, review.id),
@@ -106,12 +108,12 @@ export default async function reviewPages(app) {
       return reply.redirect(`${url}?done=original`);
     }
 
-    const { review, errors } = cleanReviewText(body);
+    const { review, errors } = cleanReview(body, current);
     if (Object.keys(errors).length > 0) {
       return showReview(request, reply, current, { form: review, errors: Object.values(errors) });
     }
 
-    saveReviewText(current.id, review);
+    saveReview(current.id, review);
     if (!statusById(body.action)) return reply.redirect(`${url}?done=saved`);
 
     setReviewsStatus(request.project.id, [current.id], body.action);

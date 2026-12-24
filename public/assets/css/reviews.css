@@ -159,3 +159,11 @@
 	color: var(--error);
 	opacity: 0.5;
 }
+.field .form-select.review-rating {
+	width: auto;
+	min-width: 160px;
+	height: 44px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	font-size: 14px;
+}

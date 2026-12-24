@@ -5,7 +5,7 @@ import {
   getReviews,
   setReviewsStatus,
   takeSourceVersion,
-  updateReviewText,
+  updateReview,
 } from '../db/reviews.js';
 import { sourceById } from '../sync/sources.js';
 import { paginate } from './lists.js';
@@ -25,6 +25,8 @@ export const SORTS = [
 ];
 
 export const RATINGS = [5, 4, 3, 2, 1];
+
+export const RATING_CHOICES = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1];
 
 const MAX_AUTHOR = 200;
 const MAX_TEXT = 20_000;
@@ -56,22 +58,33 @@ export function listReviews(projectId, filters, sort, page, perPage) {
   };
 }
 
-export function cleanReviewText(input) {
+function readRating(value) {
+  if (value === null || value === '') return null;
+  return ['string', 'number'].includes(typeof value) ? Number(value) : NaN;
+}
+
+// Поля, которых нет в input, берутся из текущей версии отзыва.
+export function cleanReview(input, current) {
   const review = {
-    author: String(input.author ?? '').trim(),
-    text: String(input.text ?? '').replace(/\r\n?/g, '\n').trim(),
+    author: String(input.author ?? current.author).trim(),
+    text: String(input.text ?? current.text).replace(/\r\n?/g, '\n').trim(),
+    rating: input.rating === undefined ? current.rating : readRating(input.rating),
   };
 
   const errors = {};
   if (review.author.length > MAX_AUTHOR) errors.author = `Имя автора длиннее ${MAX_AUTHOR} символов`;
   if (review.text.length > MAX_TEXT) errors.text = `Текст длиннее ${MAX_TEXT} символов`;
+  // Оценку, которую не меняли, не проверяем: у площадок бывают и другие значения.
+  if (review.rating !== null && review.rating !== current.rating && !RATING_CHOICES.includes(review.rating)) {
+    errors.rating = 'Оценка: от 1 до 5 с шагом 0,5 или без оценки';
+  }
   return { review, errors };
 }
 
-export function saveReviewText(id, { author, text }) {
+export function saveReview(id, { author, text, rating }) {
   const current = findReviewById(id);
-  if (current.author === author && current.text === text && !current.source_changed) return;
-  updateReviewText(id, { author, text });
+  if (current.author === author && current.text === text && current.rating === rating && !current.source_changed) return;
+  updateReview(id, { author, text, rating });
 }
 
 export { setReviewsStatus, takeSourceVersion };

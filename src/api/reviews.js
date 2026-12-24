@@ -1,10 +1,10 @@
 import { findReviewById } from '../db/reviews.js';
 import {
   cleanFilters,
-  cleanReviewText,
+  cleanReview,
   isSort,
   listReviews,
-  saveReviewText,
+  saveReview,
   setReviewsStatus,
   statusById,
   STATUSES,
@@ -46,11 +46,11 @@ export default async function reviewsApi(app) {
   app.patch('/reviews/:id', async (request, reply) => {
     const current = findReviewById(request.params.id);
     const body = request.body || {};
-    const { review, errors } = cleanReviewText({ author: body.author ?? current.author, text: body.text ?? current.text });
+    const { review, errors } = cleanReview(body, current);
     if (body.status !== undefined && !statusById(body.status)) errors.status = STATUS_ERROR;
     if (hasErrors(errors)) return sendValidationErrors(reply, errors);
 
-    if (body.author !== undefined || body.text !== undefined) saveReviewText(current.id, review);
+    if ([body.author, body.text, body.rating].some((value) => value !== undefined)) saveReview(current.id, review);
     if (body.status !== undefined) setReviewsStatus(request.project.id, [current.id], body.status);
     return sendData(reply, formatFullReview(findReviewById(current.id)));
   });

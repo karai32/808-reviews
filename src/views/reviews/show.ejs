@@ -36,6 +36,13 @@
 					<input id="review-author" name="author" class="form-control" value="<%= form.author %>" maxlength="200">
 				</div>
 				<div class="field">
+					<label for="review-rating">Оценка</label>
+					<select id="review-rating" name="rating" class="form-select review-rating">
+						<% for (const rating of ratingChoices) { %><option value="<%= rating %>" <%= form.rating === rating ? 'selected' : '' %>><%= formatRating(rating) %></option><% } %>
+						<option value="" <%= form.rating === null ? 'selected' : '' %>>Без оценки</option>
+					</select>
+				</div>
+				<div class="field">
 					<label for="review-text">Текст</label>
 					<textarea id="review-text" name="text" class="form-control review-textarea" rows="12"><%= '\n' + form.text %></textarea>
 				</div>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const { addProject } = await import('../src/logic/projects.js');
-const { findReviewById, getReviews, setReviewsStatus, takeSourceVersion, updateReviewText } = await import('../src/db/reviews.js');
+const { findReviewById, getReviews, setReviewsStatus, takeSourceVersion, updateReview } = await import('../src/db/reviews.js');
 const { getDueSources, saveSource } = await import('../src/db/sources.js');
 const { saveSync } = await import('../src/db/syncs.js');
 const { lastPlannedSync } = await import('../src/sync/queue.js');
@@ -53,9 +53,18 @@ test('опубликованный отзыв сбор не меняет, тол
 test('отредактированный черновик сбор не затирает', () => {
   const project = newProject();
   sync(project, item());
-  updateReviewText(only(project).id, { author: 'Анна', text: 'Хорошо!' });
+  updateReview(only(project).id, { author: 'Анна', text: 'Хорошо!', rating: 5 });
   sync(project, item({ text: 'Другое' }));
   assert.equal(only(project).text, 'Хорошо!');
+});
+
+test('изменённую оценку сбор не затирает, исходная сохраняется', () => {
+  const project = newProject();
+  sync(project, item());
+  updateReview(only(project).id, { author: 'Анна', text: 'Хорошо', rating: 4 });
+  sync(project, item({ rating: 3 }));
+  const review = only(project);
+  assert.deepEqual([review.rating, review.source_rating, review.source_changed], [4, 3, 1]);
 });
 
 test('статус чужого отзыва изменить нельзя', () => {
