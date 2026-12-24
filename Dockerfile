@@ -1,7 +1,8 @@
 FROM node:24-slim
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# better-sqlite3 уже содержит готовую сборку, без --ignore-scripts npm стал бы компилировать её заново.
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY src ./src
 COPY public ./public
