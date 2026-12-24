@@ -1,0 +1,1 @@
+<% if (rating === null) { %><span class="stars stars-empty">Без оценки</span><% } else { %><span class="stars" title="Оценка: <%= formatRating(rating) %> из 5"><% for (let star = 1; star <= 5; star += 1) { %><span class="<%= star <= Math.round(rating) ? 'is-on' : '' %>" aria-hidden="true">★</span><% } %><b><%= formatRating(rating) %></b></span><% } %>

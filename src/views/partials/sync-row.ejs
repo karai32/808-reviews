@@ -1,0 +1,11 @@
+<div class="info-row">
+	<span class="info-row__label">
+		<%= sourceTitle(sync.source) %>
+		<span class="info-row__note"><%= formatDateShort(sync.created_at) %></span>
+	</span>
+	<% if (sync.error) { %>
+		<span class="info-row__value sync-error"><%= sync.error %></span>
+	<% } else { %>
+		<span class="info-row__value"><%= sync.new_count > 0 ? `+${sync.new_count} ${plural(sync.new_count, ['новый', 'новых', 'новых'])}` : 'Новых нет' %></span>
+	<% } %>
+</div>

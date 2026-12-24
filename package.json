@@ -1,0 +1,26 @@
+{
+  "name": "808-reviews",
+  "version": "1.0.0",
+  "private": true,
+  "description": "808 Reviews - сервис сбора и модерации отзывов",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "project": "node scripts/project.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.2",
+    "@fastify/formbody": "9.0.0",
+    "@fastify/multipart": "10.1.2",
+    "@fastify/static": "10.1.4",
+    "@fastify/view": "12.0.0",
+    "better-sqlite3": "13.0.3",
+    "ejs": "6.0.1",
+    "fastify": "5.12.5"
+  }
+}

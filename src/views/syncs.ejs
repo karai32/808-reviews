@@ -1,0 +1,19 @@
+<div class="breadcrumbs"><a href="/project"><%= project.name %></a> / <span>Журнал сборов</span></div>
+
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Журнал сборов</h1>
+		<p class="page-subtitle">Каждый день в 02:00 МСК и по кнопке на странице проекта</p>
+	</div>
+</div>
+
+<% if (syncing) { %>
+	<div class="alert alert-secondary" role="alert" data-auto-refresh="5">Идёт сбор, страница обновляется сама.</div>
+<% } %>
+
+<section class="panel">
+	<% if (syncs.length === 0) { %><p class="text-muted-2 mb-0">Сборов ещё не было</p><% } %>
+	<% for (const sync of syncs) { %><%- include('partials/sync-row', { sync }) %><% } %>
+</section>
+
+<%- include('partials/pagination', { pageUrl: (page) => `/syncs?page=${page}`, noun: plural(pagination.total, ['сбора', 'сборов', 'сборов']) }) %>

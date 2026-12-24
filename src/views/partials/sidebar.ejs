@@ -1,0 +1,27 @@
+<%
+	const isActive = (href) => currentPath === href || currentPath.startsWith(href + '/');
+%>
+<aside class="app-sidebar">
+	<a href="/" class="app-logo"><img src="/assets/img/logo-mark-light.svg" width="35" height="35" alt=""><span>808 Reviews</span></a>
+
+	<nav class="app-menu">
+		<ul>
+			<li><a href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>"><i class="feather-user"></i><span>Профиль</span></a></li>
+			<li><a href="/project" class="<%= isActive('/project') || isActive('/syncs') ? 'active' : '' %>"><i class="feather-layers"></i><span>Проект</span></a></li>
+			<li><a href="/reviews" class="<%= isActive('/reviews') ? 'active' : '' %>"><i class="feather-message-square"></i><span>Отзывы</span><% if (draftsCount > 0) { %><span class="app-menu__count" title="Ждут модерации"><%= draftsCount %></span><% } %></a></li>
+			<li><a href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>"><i class="feather-settings"></i><span>Настройки</span></a></li>
+		</ul>
+	</nav>
+
+	<div class="app-user dropup">
+		<button type="button" class="app-user__button" data-bs-toggle="dropdown" aria-expanded="false">
+			<%- include('project-logo', { project, className: 'avatar app-user__avatar' }) %><span><%= project.name %></span>
+		</button>
+		<div class="dropdown-menu">
+			<a class="dropdown-item" href="/profile">Профиль</a>
+			<form method="post" action="/logout">
+				<button class="dropdown-item" type="submit">Выйти</button>
+			</form>
+		</div>
+	</div>
+</aside>

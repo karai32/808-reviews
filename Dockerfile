@@ -1,12 +1,14 @@
-FROM python:3.13-slim
-
+FROM node:24-slim
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
-COPY server.py sources.py db.py projects.json ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-ENV HOST=0.0.0.0 PORT=8080 DB=/data/reviews.db PYTHONUNBUFFERED=1
-EXPOSE 8080
-USER 65534:65534
+COPY src ./src
+COPY public ./public
+COPY scripts ./scripts
 
-CMD ["python", "server.py"]
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3002 DATA_DIR=/app/data
+RUN mkdir -p /app/data && chown node:node /app/data
+USER node
+EXPOSE 3002
+CMD ["node", "src/server.js"]

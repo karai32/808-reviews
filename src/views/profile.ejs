@@ -1,0 +1,42 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Страница профиля</h1>
+		<p class="page-subtitle">Данные аккаунта</p>
+	</div>
+</div>
+
+<section class="panel profile-head">
+	<%- include('partials/project-logo', { project, className: 'avatar' }) %>
+	<div>
+		<h2 class="profile-head__name"><%= project.name %></h2>
+		<p class="profile-head__email">Логин: <%= project.login %></p>
+	</div>
+</section>
+
+<% if (saved) { %>
+	<div class="alert alert-success" role="alert">Профиль сохранён</div>
+<% } %>
+
+<div class="row g-4">
+	<div class="col-xl-6">
+		<form class="panel" method="post" action="/profile">
+			<h2 class="panel__title">Проект</h2>
+			<% if (errors.length > 0) { %>
+				<div class="alert alert-danger mt-3" role="alert">
+					<% for (const error of errors) { %><div><%= error %></div><% } %>
+				</div>
+			<% } %>
+			<div class="field">
+				<label for="profile-name">Название</label>
+				<input id="profile-name" name="name" class="form-control" value="<%= form.name %>" required>
+			</div>
+			<div class="field">
+				<label for="profile-url">Адрес сайта</label>
+				<input id="profile-url" name="url" type="url" class="form-control" value="<%= form.url %>" required>
+			</div>
+			<div class="panel__actions">
+				<button type="submit" class="btn btn-primary btn-pill">Сохранить</button>
+			</div>
+		</form>
+	</div>
+</div>

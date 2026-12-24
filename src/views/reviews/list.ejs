@@ -1,0 +1,126 @@
+<%
+	const hidden = (names) => names.flatMap((name) => [current[name]].flat().filter(Boolean).map((value) => ({ name, value })));
+	const isFiltered = filters.search || filters.sources.length > 0 || filters.ratings.length > 0 || filters.changed;
+%>
+<div class="breadcrumbs"><a href="/project"><%= project.name %></a> / <span>Отзывы</span></div>
+
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Отзывы</h1>
+		<p class="page-subtitle">На сайт уходят только опубликованные</p>
+	</div>
+</div>
+
+<% if (changedCount !== null) { %>
+	<div class="alert alert-<%= changedCount > 0 ? 'success' : 'secondary' %>" role="alert"><%= changedCount > 0 ? `Готово, изменено отзывов: ${changedCount}` : 'Ничего не изменилось' %></div>
+<% } %>
+
+<div class="tabs-pill">
+	<ul class="nav nav-tabs nav-tabs-solid nav-tabs-rounded">
+		<% for (const status of statuses) { %>
+			<li class="nav-item"><a class="nav-link <%= filters.status === status.id ? 'active' : '' %>" href="<%= reviewsUrl({ status: status.id }) %>"><%= status.listTitle %> · <%= counts[status.id] %></a></li>
+		<% } %>
+		<li class="nav-item"><a class="nav-link <%= filters.status === '' ? 'active' : '' %>" href="<%= reviewsUrl({ status: 'all' }) %>">Все · <%= allCount %></a></li>
+	</ul>
+</div>
+
+<form class="search-pill" method="get" action="/reviews">
+	<i class="feather-search"></i>
+	<input type="search" name="q" class="form-control" placeholder="Найти отзыв: автор или текст" value="<%= filters.search %>">
+	<% for (const field of hidden(['status', 'source', 'rating', 'changed', 'sort'])) { %><input type="hidden" name="<%= field.name %>" value="<%= field.value %>"><% } %>
+</form>
+
+<div class="filters">
+	<div class="dropdown">
+		<button type="button" class="filter-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+			Площадки: <%= filters.sources.length === 0 ? 'Все' : filters.sources.length %> <i class="feather-chevron-down"></i>
+		</button>
+		<form class="dropdown-menu" method="get" action="/reviews">
+			<% for (const source of sources) { %>
+				<label class="custom_check"><%= source.title %>
+					<input type="checkbox" name="source" value="<%= source.id %>" <%= filters.sources.includes(source.id) ? 'checked' : '' %>>
+					<span class="checkmark"></span>
+				</label>
+			<% } %>
+			<% for (const field of hidden(['status', 'rating', 'q', 'changed', 'sort'])) { %><input type="hidden" name="<%= field.name %>" value="<%= field.value %>"><% } %>
+			<div class="filters__apply"><button type="submit" class="btn btn-primary btn-pill btn-pill-sm w-100">Применить</button></div>
+		</form>
+	</div>
+
+	<div class="dropdown">
+		<button type="button" class="filter-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+			Оценка: <%= filters.ratings.length === 0 ? 'Любая' : filters.ratings.join(', ') %> <i class="feather-chevron-down"></i>
+		</button>
+		<form class="dropdown-menu" method="get" action="/reviews">
+			<% for (const rating of ratings) { %>
+				<label class="custom_check"><%= rating %> ★
+					<input type="checkbox" name="rating" value="<%= rating %>" <%= filters.ratings.includes(rating) ? 'checked' : '' %>>
+					<span class="checkmark"></span>
+				</label>
+			<% } %>
+			<% for (const field of hidden(['status', 'source', 'q', 'changed', 'sort'])) { %><input type="hidden" name="<%= field.name %>" value="<%= field.value %>"><% } %>
+			<div class="filters__apply"><button type="submit" class="btn btn-primary btn-pill btn-pill-sm w-100">Применить</button></div>
+		</form>
+	</div>
+
+	<a class="filter-pill <%= filters.changed ? 'is-active' : '' %>" href="<%= reviewsUrl({ changed: filters.changed ? '' : 'yes' }) %>">Изменились на площадке</a>
+
+	<div class="dropdown filters__sort">
+		<button type="button" class="filter-pill dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+			<%= sorts.find((item) => item.id === sort).title %> <i class="feather-chevron-down"></i>
+		</button>
+		<div class="dropdown-menu dropdown-menu-end">
+			<% for (const item of sorts) { %>
+				<a class="dropdown-item <%= sort === item.id ? 'active' : '' %>" href="<%= reviewsUrl({ sort: item.id === 'new' ? '' : item.id }) %>"><%= item.title %></a>
+			<% } %>
+		</div>
+	</div>
+</div>
+
+<form method="post" action="/reviews/status" data-bulk>
+	<% for (const field of hidden(['status', 'source', 'rating', 'q', 'changed', 'sort'])) { %><input type="hidden" name="<%= field.name %>" value="<%= field.value %>"><% } %>
+	<input type="hidden" name="page" value="<%= pagination.page %>">
+
+	<section class="panel">
+		<% if (reviews.length === 0) { %>
+			<p class="text-muted-2 mb-0"><%= isFiltered ? 'По этим условиям отзывов нет' : 'Отзывов здесь пока нет' %></p>
+		<% } else { %>
+			<div class="bulk-bar">
+				<label class="custom_check">Выбрать все на странице
+					<input type="checkbox" data-bulk-all>
+					<span class="checkmark"></span>
+				</label>
+				<span class="bulk-bar__count" data-bulk-count></span>
+				<div class="bulk-bar__actions">
+					<% if (filters.status !== 'published') { %><button type="submit" name="to" value="published" class="btn btn-primary btn-pill btn-pill-sm" data-bulk-action disabled>Опубликовать</button><% } %>
+					<% if (filters.status !== 'draft') { %><button type="submit" name="to" value="draft" class="btn btn-outline-primary btn-pill btn-pill-sm" data-bulk-action disabled>В черновики</button><% } %>
+					<% if (filters.status !== 'rejected') { %><button type="submit" name="to" value="rejected" class="btn btn-pill btn-pill-sm btn-soft-danger" data-bulk-action disabled>Отклонить</button><% } %>
+				</div>
+			</div>
+		<% } %>
+
+		<% for (const review of reviews) { %>
+			<% const status = statusById(review.status); %>
+			<div class="list-row review-row">
+				<label class="custom_check review-row__check">
+					<input type="checkbox" name="ids" value="<%= review.id %>" aria-label="Выбрать отзыв #<%= review.id %>" data-bulk-item>
+					<span class="checkmark"></span>
+				</label>
+				<div class="list-row__main">
+					<h3 class="review-row__title">
+						<a href="/reviews/<%= review.id %>"><%= review.author || 'Без имени' %></a>
+						<%- include('../partials/stars', { rating: review.rating }) %>
+						<% if (filters.status === '') { %><span class="custom-badge status-<%= status.color %>"><%= status.title %></span><% } %>
+						<% if (isEdited(review)) { %><span class="custom-badge status-blue">Отредактирован</span><% } %>
+						<% if (review.source_changed) { %><span class="custom-badge status-red">Изменился на площадке</span><% } %>
+					</h3>
+					<p class="review-row__text"><%= review.text || 'Без текста' %></p>
+					<div class="meta-items"><span><%= sourceTitle(review.source) %></span><span><%= formatDate(review.date) %></span><% if (review.published_at) { %><span>Опубликован: <b><%= formatDate(review.published_at) %></b></span><% } %></div>
+				</div>
+				<a href="/reviews/<%= review.id %>" class="btn btn-outline-primary btn-circle" aria-label="Открыть отзыв"><i class="feather-edit-3"></i></a>
+			</div>
+		<% } %>
+	</section>
+</form>
+
+<%- include('../partials/pagination', { pageUrl: (page) => reviewsUrl({ page: String(page) }), noun: plural(pagination.total, ['отзыва', 'отзывов', 'отзывов']) }) %>

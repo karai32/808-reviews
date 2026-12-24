@@ -1,10 +1,16 @@
 services:
   reviews:
     build: .
-    image: reviews-service:latest
-    container_name: reviews-service
+    image: 808-reviews:latest
+    container_name: 808-reviews
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:3002:3002"
     volumes:
-      - ./data:/data
+      - ./data:/app/data
+    environment:
+      APP_URL: https://reviews.808-test.ru
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
     restart: unless-stopped

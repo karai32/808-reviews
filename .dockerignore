@@ -1,7 +1,6 @@
 *
-!Dockerfile
-!requirements.txt
-!server.py
-!sources.py
-!db.py
-!projects.json
+!package.json
+!package-lock.json
+!src
+!public
+!scripts

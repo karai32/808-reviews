@@ -1,0 +1,161 @@
+/* Дополнение к app.css: только то, чего нет в стилях 808 Checker. */
+.app-menu__count {
+	margin-left: auto;
+	padding: 2px 8px;
+	border-radius: 514px;
+	background: rgba(254, 254, 254, 0.2);
+	font-size: 11px;
+}
+
+.stars {
+	display: inline-flex;
+	align-items: center;
+	color: var(--border);
+	font-size: 15px;
+	line-height: 1;
+	white-space: nowrap;
+}
+.stars .is-on {
+	color: var(--warning);
+}
+.stars b {
+	margin-left: 6px;
+	color: var(--muted);
+	font-size: 13px;
+	font-weight: 500;
+}
+.stars-empty {
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.review-row {
+	align-items: flex-start;
+}
+.review-row__check.custom_check {
+	margin: 3px 0 0;
+	padding-left: 20px;
+	min-height: 20px;
+}
+.review-row__title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin: 0;
+	font-size: 17px;
+	font-weight: 500;
+}
+.review-row__title a,
+.source-link {
+	color: var(--ink);
+}
+.review-row__title a:hover,
+.source-link:hover {
+	color: var(--primary);
+}
+.review-row__text {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+	line-clamp: 4;
+	margin: 8px 0 10px;
+	color: var(--ink);
+	font-size: 14px;
+	line-height: 1.5;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.review-row__text-short {
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+.bulk-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var(--border);
+}
+.bulk-bar .custom_check {
+	margin: 0;
+	font-size: 14px;
+}
+.bulk-bar__count {
+	color: var(--muted);
+	font-size: 14px;
+}
+.bulk-bar__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.filter-pill.is-active {
+	background: var(--primary);
+	color: var(--paper);
+}
+
+.field textarea.form-control.review-textarea {
+	height: auto;
+	min-height: 240px;
+	padding: 12px;
+	line-height: 1.5;
+}
+.review-original__author {
+	margin: 24px 0 8px;
+	color: var(--ink);
+	font-weight: 500;
+}
+.review-original__text {
+	margin: 0;
+	color: var(--ink);
+	font-size: 14px;
+	line-height: 1.5;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.review-external-id {
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.sync-error {
+	color: var(--error);
+}
+
+.source-row {
+	padding: 24px 0;
+	border-bottom: 1px solid var(--border);
+}
+.source-row:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+.source-row__head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+@media (max-width: 767.98px) {
+	.review-row {
+		flex-wrap: nowrap;
+	}
+	.bulk-bar__actions {
+		margin-left: 0;
+	}
+}
+
+.btn-circle {
+	flex-shrink: 0;
+}
+.btn-soft-danger:disabled {
+	background: var(--error-bg);
+	color: var(--error);
+	opacity: 0.5;
+}

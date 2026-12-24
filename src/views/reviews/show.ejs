@@ -1,0 +1,78 @@
+<% const status = statusById(review.status); %>
+<div class="breadcrumbs">
+	<a href="/project"><%= project.name %></a> /
+	<a href="/reviews?status=<%= review.status %>"><%= status.listTitle %></a> /
+	<span>Отзыв #<%= review.id %></span>
+</div>
+
+<div class="page-head">
+	<div>
+		<h1 class="page-title"><%= review.author || 'Без имени' %></h1>
+		<p class="page-subtitle"><%= sourceTitle(review.source) %> · <%= formatDateShort(review.date) %> <span class="custom-badge status-<%= status.color %>"><%= status.title %></span></p>
+	</div>
+	<% if (nextDraft) { %><a href="/reviews/<%= nextDraft.id %>" class="btn btn-outline-primary btn-pill btn-pill-sm">Следующий черновик <i class="feather-chevron-right"></i></a><% } %>
+</div>
+
+<% if (notice) { %><div class="alert alert-success" role="alert"><%= notice %></div><% } %>
+<% if (errors.length > 0) { %>
+	<div class="alert alert-danger" role="alert"><% for (const error of errors) { %><div><%= error %></div><% } %></div>
+<% } %>
+<% if (review.source_changed) { %>
+	<div class="alert alert-warning" role="alert"><strong>Отзыв изменился на площадке</strong> после модерации. На сайт идёт прежняя версия: возьмите новую справа или сохраните текущую, чтобы убрать это предупреждение.</div>
+<% } %>
+
+<form method="post" action="/reviews/<%= review.id %>">
+	<%# Enter в поле нажимает первую кнопку формы: это должно быть сохранение, а не публикация. %>
+	<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Сохранить</button>
+	<div class="row g-4">
+		<div class="col-xl-7">
+			<section class="panel">
+				<div class="panel__head">
+					<h2 class="panel__title">Версия для сайта</h2>
+					<%- include('../partials/stars', { rating: review.rating }) %>
+				</div>
+				<div class="field">
+					<label for="review-author">Автор</label>
+					<input id="review-author" name="author" class="form-control" value="<%= form.author %>" maxlength="200">
+				</div>
+				<div class="field">
+					<label for="review-text">Текст</label>
+					<textarea id="review-text" name="text" class="form-control review-textarea" rows="12"><%= '\n' + form.text %></textarea>
+				</div>
+				<div class="panel__actions">
+					<% if (review.status === 'published') { %>
+						<button type="submit" name="action" value="save" class="btn btn-primary btn-pill">Сохранить</button>
+						<button type="submit" name="action" value="draft" class="btn btn-outline-primary btn-pill">Снять с публикации</button>
+					<% } else { %>
+						<button type="submit" name="action" value="published" class="btn btn-primary btn-pill">Опубликовать</button>
+						<button type="submit" name="action" value="save" class="btn btn-outline-primary btn-pill">Сохранить</button>
+						<% if (review.status === 'rejected') { %><button type="submit" name="action" value="draft" class="btn btn-outline-primary btn-pill">В черновики</button><% } %>
+					<% } %>
+					<% if (review.status !== 'rejected') { %><button type="submit" name="action" value="rejected" class="btn btn-pill btn-soft-danger">Отклонить</button><% } %>
+				</div>
+			</section>
+		</div>
+
+		<div class="col-xl-5">
+			<section class="panel">
+				<div class="panel__head">
+					<h2 class="panel__title">Как на площадке</h2>
+					<%- include('../partials/stars', { rating: review.source_rating }) %>
+				</div>
+				<p class="review-original__author"><%= review.source_author || 'Без имени' %></p>
+				<p class="review-original__text"><%= review.source_text || 'Без текста' %></p>
+				<% if (isEdited(review) || review.source_changed) { %>
+					<button type="submit" name="action" value="original" class="btn btn-outline-primary btn-pill btn-pill-sm panel__footer" formnovalidate><i class="feather-rotate-ccw"></i> Взять эту версию</button>
+				<% } %>
+			</section>
+
+			<section class="panel">
+				<div class="panel__head"><h2 class="panel__title">Сведения</h2></div>
+				<div class="info-row"><span class="info-row__label">Собран</span><span class="info-row__value"><%= formatDateShort(review.created_at) %></span></div>
+				<div class="info-row"><span class="info-row__label">Изменён</span><span class="info-row__value"><%= formatDateShort(review.updated_at) %></span></div>
+				<div class="info-row"><span class="info-row__label">Опубликован</span><span class="info-row__value"><%= formatDateShort(review.published_at) %></span></div>
+				<div class="info-row"><span class="info-row__label">ID на площадке</span><span class="info-row__value review-external-id"><%= review.external_id %></span></div>
+			</section>
+		</div>
+	</div>
+</form>
