@@ -86,13 +86,6 @@ npm run dev
 
 Админка откроется на http://localhost:3002. Тесты: `npm test`.
 
-В Docker:
-
-```
-mkdir -p data && sudo chown 1000:1000 data
-docker compose up -d --build
-```
-
 | Переменная | По умолчанию | |
 |---|---|---|
 | `APP_URL` | `http://localhost:3002` | Адрес для справки по API |
@@ -106,4 +99,6 @@ docker compose up -d --build
 
 ## Сервер
 
-`/opt/808-reviews`, контейнер `808-reviews`, порт `127.0.0.1:3002`, nginx: `deploy/nginx.conf`. Обновление: скопировать файлы (без `data` и `node_modules`) и выполнить `docker compose up -d --build`.
+`/opt/808-reviews`, контейнер `808-reviews`, порт `127.0.0.1:3002`, nginx: `deploy/nginx.conf`. Compose-файл: `deploy/docker-compose.yml`, данные: `/opt/808-reviews/data`.
+
+Обновление: `git push` в `main`. GitHub Actions собирает образ `ghcr.io/karai32/808-reviews`, загружает на сервер compose-файл и перезапускает контейнер (`.github/workflows/deploy.yml`). Нужен секрет репозитория `DEPLOY_SSH_KEY`.

@@ -1,14 +1,19 @@
 services:
   reviews:
-    build: .
-    image: 808-reviews:latest
+    image: ghcr.io/karai32/808-reviews:latest
     container_name: 808-reviews
     ports:
       - "127.0.0.1:3002:3002"
     volumes:
-      - ./data:/app/data
+      - /opt/808-reviews/data:/app/data
     environment:
+      NODE_ENV: production
       APP_URL: https://reviews.808-test.ru
+    env_file:
+      - path: /etc/808-reviews.secrets.env
+        required: false
+    ulimits:
+      core: 0
     logging:
       options:
         max-size: 10m
