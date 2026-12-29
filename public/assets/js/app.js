@@ -65,11 +65,6 @@ $(function () {
 		}, Number($autoRefresh.data('auto-refresh')) * 1000);
 	}
 
-	$(document).on('click', '[data-open-section]', function () {
-		var body = document.querySelector($(this).data('open-section'));
-		bootstrap.Collapse.getOrCreateInstance(body, { toggle: false }).show();
-	});
-
 	$('[data-bulk]').each(function () {
 		var $form = $(this);
 		var $items = $form.find('[data-bulk-item]');

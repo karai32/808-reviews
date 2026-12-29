@@ -41,8 +41,6 @@ flowchart LR
 | API | `/api/projects`, `/api/projects/:id/...` | `/api/project`, `/api/reviews`, `/api/sources`, `/api/syncs` |
 | Может | Создавать, настраивать и удалять проекты, выпускать ключи и всё, что может клиника | Модерировать отзывы и запускать сбор своего проекта |
 
-По API клиника может ещё менять свои площадки, название и адрес сайта.
-
 Создать админа или сменить ему логин и пароль: `npm run admin -- <логин>`, на сервере `docker exec 808-reviews npm run admin -- <логин>`.
 
 ## Как проходит отзыв
@@ -57,19 +55,22 @@ flowchart LR
 
 Ключ передаётся в заголовке `Authorization: Bearer <ключ>`. Ответ: `{"ok": true, "data": ...}` или `{"ok": false, "error": {...}}`.
 
-**Проект.** С ключом клиники адреса такие, как в таблице. С ключом админа перед ними `/api/projects/:projectId`, а вместо `/api/project` сам этот адрес.
+**1. Отзывы на сайт**, ключ клиники. Забирать `GET /api/reviews?perPage=100` постранично до `meta.pagesCount`: приходят только опубликованные. Отзыв, пропавший из списка, снят с публикации. Ключ даёт права на изменение, поэтому запрашивать API нужно с сервера, а не из браузера.
+
+**2. Управление отзывами клиники**, ключ клиники:
 
 | Запрос | Что делает |
 |---|---|
-| `GET /api/reviews` | Опубликованные отзывы. Другие статусы: `?status=draft`, `rejected`, `all` |
+| `GET /api/project` | Сводка |
+| `GET /api/reviews` | Список отзывов: `?status=draft`, `published`, `rejected`, `all` |
 | `GET`, `PATCH /api/reviews/:id` | Отзыв с исходной версией, изменить `author`, `text`, `rating`, `status` |
 | `POST /api/reviews/status` | Сменить статус нескольких отзывов |
 | `POST /api/reviews/:id/original` | Вернуть версию с площадки |
-| `GET /api/sources`, `PUT` и `DELETE /api/sources/:source` | Площадки |
 | `GET`, `POST /api/syncs` | Журнал сборов, собрать сейчас |
-| `GET`, `PATCH /api/project`, `POST /api/project/logo` | Сводка, изменить проект, аватарка |
+| `GET /api/sources` | Площадки и их состояние |
+| `POST /api/project/logo` | Аватарка |
 
-**Управление проектами**, только ключ админа:
+**3. Администрирование**, ключ админа. Запросы из второго пункта тоже работают, но с указанием проекта: `/api/projects/:projectId/reviews`, а вместо `/api/project` сам `/api/projects/:projectId`.
 
 | Запрос | Что делает |
 |---|---|
@@ -77,10 +78,9 @@ flowchart LR
 | `PATCH /api/projects/:projectId` | Изменить `name`, `url`, `login`, `password` |
 | `DELETE /api/projects/:projectId` | Удалить проект вместе с отзывами |
 | `POST /api/projects/:projectId/api-key` | Выпустить ключ клиники, прежний перестанет работать |
+| `PUT`, `DELETE /api/projects/:projectId/sources/:source` | Подключить, изменить, отключить площадку |
 
-Справочники для любого ключа: `GET /api/catalog`.
-
-**Для сайта.** Забирать `GET /api/reviews?perPage=100` постранично до `meta.pagesCount`. Отзыв, пропавший из списка, снят с публикации. Ключ даёт права на изменение, поэтому запрашивать API нужно с сервера, а не из браузера.
+Справочник статусов, сортировок и площадок для любого ключа: `GET /api/catalog`.
 
 После изменения API обновить примеры в справке: `node scripts/api-examples.js`.
 

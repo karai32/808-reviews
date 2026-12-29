@@ -37,6 +37,8 @@ function page(path, form) {
 before(async () => {
   addClinic('one');
   addClinic('two');
+  newAdminPassword('boss');
+  clinics.admin = { key: newAdminKey() };
   await import('../src/server.js');
 });
 after(() => setImmediate(() => process.exit()));
@@ -86,16 +88,25 @@ test('неверные данные API отклоняет', async () => {
   assert.equal((await api('one', 'PATCH', `/reviews/${id}`, { status: 'live' })).error.code, 'validation_failed');
   assert.equal((await api('one', 'GET', '/reviews?status=live')).status, 400);
   assert.equal((await api('one', 'POST', '/reviews/status', { ids: ['1'], status: 'draft' })).status, 400);
-  assert.equal((await api('one', 'PUT', '/sources/yandex', { org: 'abc' })).status, 400);
-  assert.equal((await api('one', 'PUT', '/sources/unknown', {})).status, 404);
   assert.equal((await api('one', 'GET', '/reviews/abc')).status, 404);
 });
 
-test('площадка подключается и отключается через API', async () => {
-  const saved = await api('two', 'PUT', '/sources/2gis', { branch: '123' });
+test('площадки и данные клиники через API меняет только админ', async () => {
+  const base = `/projects/${clinics.two.id}`;
+  const saved = await api('admin', 'PUT', `${base}/sources/2gis`, { branch: '123' });
   assert.deepEqual([saved.data.isConnected, saved.data.params], [true, { branch: '123' }]);
-  assert.equal((await api('two', 'DELETE', '/sources/2gis')).data.isConnected, false);
-  assert.equal((await api('two', 'DELETE', '/sources/2gis')).status, 404);
+  assert.equal((await api('admin', 'PUT', `${base}/sources/yandex`, { org: 'abc' })).status, 400);
+  assert.equal((await api('admin', 'PUT', `${base}/sources/unknown`, {})).status, 404);
+
+  for (const [method, path, body] of [['PUT', '/sources/2gis', { branch: '9' }], ['DELETE', '/sources/2gis'], ['PATCH', '/project', { name: 'x', login: 'x' }]]) {
+    assert.equal((await api('two', method, path, body)).status, 404, `${method} ${path}`);
+  }
+  assert.deepEqual((await api('two', 'GET', '/sources')).data.find((source) => source.id === '2gis').params, { branch: '123' });
+  const { project } = (await api('two', 'GET', '/project')).data;
+  assert.deepEqual([project.name, project.login], ['two', undefined]);
+
+  assert.equal((await api('admin', 'DELETE', `${base}/sources/2gis`)).data.isConnected, false);
+  assert.equal((await api('admin', 'DELETE', `${base}/sources/2gis`)).status, 404);
 });
 
 async function logInAs(login, password) {
@@ -190,8 +201,6 @@ test('админ модерирует отзывы любого проекта, 
 });
 
 test('ключ админа управляет проектами через API', async () => {
-  newAdminPassword('boss');
-  clinics.admin = { key: newAdminKey() };
   const admin = (method, path, body) => api('admin', method, path, body);
 
   const form = { name: 'Из API', url: 'https://api.ru', login: 'from-api', password: 'api-password', sources: { yandex: { org: 'https://yandex.ru/maps/org/x/42/' } } };
@@ -233,9 +242,6 @@ test('ключ клиники к управлению проектами не п
   for (const [method, path] of [['GET', '/projects'], ['POST', '/projects'], ['GET', own], ['DELETE', own], ['POST', `${own}/api-key`], ['GET', `${own}/reviews`]]) {
     assert.equal((await api('one', method, path)).status, 403, `${method} ${path}`);
   }
-  const { data } = await api('one', 'PATCH', '/project', { name: 'Один', login: 'hacked', password: 'hacked-password' });
-  assert.deepEqual([data.name, data.login], ['Один', undefined]);
-  await logInAs('one', clinics.one.password);
 });
 
 test('админ выпускает свой ключ и удаляет проект в админке', async () => {
