@@ -4,75 +4,13 @@
 	</div>
 </div>
 
-<% if (notice) { %><div class="alert alert-success" role="alert"><%= notice %></div><% } %>
-
 <section class="panel">
-	<div class="panel__head">
-		<h2 class="panel__title">API-ключ</h2>
-		<a href="/settings/api" class="btn btn-outline-primary btn-pill btn-pill-sm"><i class="feather-book-open"></i> Справка по API</a>
+	<div class="list-row">
+		<span class="icon-box icon-box-outline"><i class="feather-book-open"></i></span>
+		<div class="list-row__main">
+			<h2 class="list-row__title"><a class="source-link" href="/settings/api">Справка по API</a></h2>
+			<div class="list-row__sub">Адреса, параметры и примеры ответов. Ключ у каждого проекта свой, он в настройках проекта</div>
+		</div>
+		<a href="/settings/api" class="btn btn-outline-primary btn-circle" aria-label="Открыть справку"><i class="feather-arrow-up-right"></i></a>
 	</div>
-
-	<% if (newKey) { %>
-		<div class="api-key-new">
-			<p class="api-key-new__title">Ключ создан. Скопируйте его: больше он не будет показан.</p>
-			<div class="api-key-new__row">
-				<input type="text" class="form-control" value="<%= newKey %>" readonly data-select-on-focus aria-label="Новый API-ключ">
-				<button type="button" class="btn btn-primary btn-pill" data-copy="<%= newKey %>">Скопировать</button>
-			</div>
-		</div>
-	<% } %>
-
-	<% if (project.key_start) { %>
-		<div class="list-row">
-			<span class="icon-box icon-box-outline"><i class="feather-lock"></i></span>
-			<div class="list-row__main">
-				<h3 class="list-row__title"><%= project.key_start %>...</h3>
-				<div class="list-row__sub">создан <%= formatDateShort(project.key_created_at) %> · <%= project.key_used_at ? 'использован ' + formatDateShort(project.key_used_at) : 'ещё не использован' %></div>
-			</div>
-			<form method="post" action="/settings/api-key" data-confirm="Выпустить новый ключ? Запросы со старым сразу перестанут работать.">
-				<button type="submit" class="btn btn-pill btn-pill-sm btn-soft-danger">Выпустить новый</button>
-			</form>
-		</div>
-	<% } else { %>
-		<p class="panel__empty">Ключа пока нет</p>
-		<form class="api-key-form" method="post" action="/settings/api-key">
-			<button type="submit" class="btn btn-primary btn-pill">Создать ключ</button>
-		</form>
-	<% } %>
-</section>
-
-<section class="panel" id="sources">
-	<div class="panel__head">
-		<h2 class="panel__title">Площадки</h2>
-		<span class="panel__meta">Сбор каждый день в 02:00 МСК</span>
-	</div>
-
-	<% for (const source of sources) { %>
-		<% const isFailed = failed?.source === source.id; %>
-		<% const values = isFailed ? failed.params : source.params; %>
-		<div class="source-row">
-			<div class="source-row__head">
-				<h3 class="list-row__title"><%= source.title %></h3>
-				<span class="custom-badge status-<%= source.isConnected ? 'green' : 'grey' %>"><%= source.isConnected ? 'Подключена' : 'Не подключена' %></span>
-			</div>
-			<% if (isFailed) { %>
-				<div class="alert alert-danger mt-3 mb-0" role="alert"><% for (const error of failed.errors) { %><div><%= error %></div><% } %></div>
-			<% } %>
-			<form method="post" action="/settings/sources/<%= source.id %>">
-				<% for (const field of source.fields) { %>
-					<div class="field">
-						<label for="<%= source.id %>-<%= field.id %>"><%= field.title %></label>
-						<input id="<%= source.id %>-<%= field.id %>" name="<%= field.id %>" class="form-control" value="<%= values[field.id] || '' %>" required>
-						<p class="field__hint"><%= field.hint %></p>
-					</div>
-				<% } %>
-				<div class="panel__actions">
-					<button type="submit" class="btn btn-primary btn-pill btn-pill-sm"><%= source.isConnected ? 'Сохранить' : 'Подключить' %></button>
-					<% if (source.isConnected) { %>
-						<button type="submit" class="btn btn-pill btn-pill-sm btn-soft-danger" formaction="/settings/sources/<%= source.id %>/delete" formnovalidate>Отключить</button>
-					<% } %>
-				</div>
-			</form>
-		</div>
-	<% } %>
 </section>

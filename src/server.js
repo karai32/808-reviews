@@ -9,13 +9,14 @@ import ejs from 'ejs';
 
 import api from './api/index.js';
 import { HOST, MEDIA_DIR, PORT } from './config.js';
+import { findProjectById } from './db/projects.js';
 import { countReviews, isEdited } from './db/reviews.js';
-import { isOwnRoute, sessionProject } from './logic/auth.js';
+import { isOwnMedia, isOwnRoute, requestSession } from './logic/auth.js';
 import * as format from './logic/format.js';
 import { statusById } from './logic/reviews.js';
-import accountPages from './pages/account.js';
 import loginPages from './pages/login.js';
 import projectPages from './pages/project.js';
+import { projectSettingsPages, projectsPages } from './pages/projects.js';
 import reviewPages from './pages/reviews.js';
 import settingsPages from './pages/settings.js';
 import { startQueue } from './sync/queue.js';
@@ -51,33 +52,73 @@ function showNotFound(reply) {
 
 const PUBLIC_PATHS = ['/login', '/health'];
 
+app.decorateRequest('session', null);
 app.decorateRequest('project', null);
+app.decorateRequest('base', '');
 
+// Кто вошёл: админ или клиника.
 app.addHook('preHandler', async (request, reply) => {
   const path = request.url.split('?')[0];
   if (path.startsWith('/assets/') || path.startsWith('/api/')) return;
 
-  const project = sessionProject(request);
-  request.project = project;
-  reply.locals = { project, currentPath: path, draftsCount: project ? countReviews(project.id, { status: 'draft' }) : 0 };
-
-  if (!project && !PUBLIC_PATHS.includes(path)) {
+  request.session = requestSession(request);
+  if (!request.session) {
+    if (PUBLIC_PATHS.includes(path)) return;
     return reply.redirect('/login');
   }
 
-  if (project && !isOwnRoute(request, project)) {
-    return showNotFound(reply);
-  }
+  const isAdmin = Boolean(request.session.is_admin);
+  // account: проект, под которым вошли. project: проект, который открыт.
+  const account = isAdmin ? null : findProjectById(request.session.project_id);
+  reply.locals = { isAdmin, account, project: null, base: '', currentPath: path, draftsCount: 0 };
+  if (account) openProject(request, reply, account, '/project');
+
+  if (request.routeOptions.url === '/media/*' && !isAdmin && !isOwnMedia(request, account)) return showNotFound(reply);
 });
+
+function openProject(request, reply, project, base) {
+  request.project = project;
+  request.base = base;
+  Object.assign(reply.locals, { project, base, draftsCount: countReviews(project.id, { status: 'draft' }) });
+}
+
+async function adminOnly(request, reply) {
+  if (!request.session.is_admin) return showNotFound(reply);
+}
+
+async function clinicOnly(request, reply) {
+  if (request.session.is_admin || !isOwnRoute(request, request.project)) return showNotFound(reply);
+}
+
+async function openAdminProject(request, reply) {
+  const project = findProjectById(request.params.projectId);
+  if (!project || !isOwnRoute(request, project)) return showNotFound(reply);
+  openProject(request, reply, project, `/projects/${project.id}`);
+}
 
 await app.register(api, { prefix: '/api' });
 await app.register(loginPages);
-await app.register(projectPages);
-await app.register(reviewPages);
-await app.register(settingsPages);
-await app.register(accountPages);
 
-app.get('/', async (_request, reply) => reply.redirect('/project'));
+await app.register(async (admin) => {
+  admin.addHook('preHandler', adminOnly);
+  await admin.register(projectsPages);
+  await admin.register(settingsPages);
+
+  await admin.register(async (project) => {
+    project.addHook('preHandler', openAdminProject);
+    await project.register(projectPages);
+    await project.register(reviewPages);
+    await project.register(projectSettingsPages);
+  }, { prefix: '/projects/:projectId' });
+});
+
+await app.register(async (clinic) => {
+  clinic.addHook('preHandler', clinicOnly);
+  await clinic.register(projectPages);
+  await clinic.register(reviewPages);
+}, { prefix: '/project' });
+
+app.get('/', async (request, reply) => reply.redirect(request.session.is_admin ? '/projects' : '/project'));
 
 app.get('/health', async () => ({ status: 'ok' }));
 

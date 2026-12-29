@@ -204,20 +204,22 @@ async function prodoctorov({ lpu, address }) {
   return { total, reviews: [...reviews.values()] };
 }
 
-const ID = { pattern: /^\d+$/, error: 'только цифры' };
+const ID = { pattern: /^\d+$/, error: 'нужны только цифры' };
+// Поле, куда можно вставить и ссылку на карточку: link достаёт из неё ID.
+const idOrLink = (link) => ({ ...ID, link, error: 'нужна ссылка на карточку или число из неё' });
 
-// Новая площадка: функция, которая возвращает { total, reviews }, и запись здесь. Форма в настройках и API подхватят её сами.
+// Новая площадка: функция, которая возвращает { total, reviews }, и запись здесь. Форма проекта и API подхватят её сами.
 export const SOURCES = [
   {
     id: 'yandex',
     title: 'Яндекс Карты',
-    fields: [{ id: 'org', title: 'ID организации', hint: 'Число из адреса карточки: yandex.ru/maps/org/название/125763787782', ...ID }],
+    fields: [{ id: 'org', title: 'Ссылка или ID организации', hint: 'Ссылка на карточку или число из неё: yandex.ru/maps/org/название/125763787782', ...idOrLink(/\/org\/(?:[^/?#]+\/)?(\d+)/) }],
     collect: yandex,
   },
   {
     id: '2gis',
     title: '2ГИС',
-    fields: [{ id: 'branch', title: 'ID филиала', hint: 'Число из адреса карточки: 2gis.ru/moscow/firm/70000001099692142', ...ID }],
+    fields: [{ id: 'branch', title: 'Ссылка или ID филиала', hint: 'Ссылка на карточку или число из неё: 2gis.ru/moscow/firm/70000001099692142', ...idOrLink(/\/firm\/(\d+)/) }],
     collect: twoGis,
   },
   {
@@ -230,7 +232,7 @@ export const SOURCES = [
     id: 'prodoctorov',
     title: 'ПроДокторов',
     fields: [
-      { id: 'lpu', title: 'ID клиники', hint: 'Число из адреса страницы: prodoctorov.ru/moskva/lpu/106547-название', ...ID },
+      { id: 'lpu', title: 'Ссылка или ID клиники', hint: 'Ссылка на страницу клиники или число из неё: prodoctorov.ru/moskva/lpu/106547-название', ...idOrLink(/\/lpu\/(\d+)/) },
       { id: 'address', title: 'Адрес филиала', hint: 'Точно как на площадке, например: Андреевская набережная, д. 1, корп. 1. По нему отбираются отзывы врачей' },
     ],
     collect: prodoctorov,

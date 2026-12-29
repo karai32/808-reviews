@@ -136,10 +136,28 @@
 	padding-bottom: 0;
 	border-bottom: 0;
 }
-.source-row__head {
+.source-row__check.custom_check {
+	display: inline-block;
+	margin: 0;
+	font-size: 17px;
+	font-weight: 500;
+}
+
+.password-row {
 	display: flex;
 	align-items: center;
 	gap: 12px;
+}
+.password-row .btn {
+	flex-shrink: 0;
+}
+.project-drafts {
+	font-weight: 500;
+}
+.app-menu__name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 @media (max-width: 767.98px) {

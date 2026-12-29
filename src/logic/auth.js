@@ -1,16 +1,13 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import {
-  createSession,
-  deleteExpiredSessions,
-  deleteSession,
-  findProjectById,
   findProjectByKey,
-  findProjectBySession,
+  findProjectByLogin,
   markProjectKeyUsed,
   setProjectKey,
   setProjectPassword,
 } from '../db/projects.js';
 import { findReviewById } from '../db/reviews.js';
+import { createSession, deleteExpiredSessions, deleteSession, findAdmin, findSession, saveAdmin } from '../db/sessions.js';
 
 function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
@@ -22,7 +19,7 @@ function hashPassword(password) {
   return `${salt}:${hash}`;
 }
 
-export function checkPassword(password, passwordHash) {
+function checkPassword(password, passwordHash) {
   if (!passwordHash) return false;
   const [salt, hash] = passwordHash.split(':');
   const expected = Buffer.from(hash, 'hex');
@@ -30,10 +27,39 @@ export function checkPassword(password, passwordHash) {
   return timingSafeEqual(expected, actual);
 }
 
-export function newPassword(projectId) {
-  const password = randomBytes(9).toString('base64url');
+export const LOGIN_ERROR = 'Логин: латинские буквы, цифры, точка, дефис и подчёркивание';
+
+export function isLogin(login) {
+  return /^[A-Za-z0-9._-]+$/.test(login);
+}
+
+function randomPassword() {
+  return randomBytes(9).toString('base64url');
+}
+
+export function setPassword(projectId, password) {
   setProjectPassword(projectId, hashPassword(password));
+}
+
+export function newPassword(projectId) {
+  const password = randomPassword();
+  setPassword(projectId, password);
   return password;
+}
+
+export function newAdminPassword(login) {
+  const password = randomPassword();
+  saveAdmin({ login, passwordHash: hashPassword(password) });
+  return password;
+}
+
+// Чей это вход: projectId равен null у админа.
+export function findAccount(login, password) {
+  const admin = findAdmin();
+  if (admin?.login === login) return checkPassword(password, admin.password_hash) ? { projectId: null } : undefined;
+
+  const project = findProjectByLogin(login);
+  return project && checkPassword(password, project.password_hash) ? { projectId: project.id } : undefined;
 }
 
 const COOKIE_NAME = 'session';
@@ -60,10 +86,10 @@ export function logOut(request, reply) {
   reply.clearCookie(COOKIE_NAME, { path: '/' });
 }
 
-export function sessionProject(request) {
+export function requestSession(request) {
   const token = request.cookies[COOKIE_NAME];
   if (!token) return undefined;
-  return findProjectBySession(sha256(token));
+  return findSession(sha256(token));
 }
 
 const API_KEY_PREFIX = '808rv_';
@@ -83,9 +109,13 @@ export function keyProject(request) {
   return project;
 }
 
+export function isOwnMedia(request, project) {
+  return Boolean(project.logo) && request.params['*'] === project.logo;
+}
+
 export function isOwnRoute(request, project) {
   const route = request.routeOptions.url || '';
   if (route.includes('/reviews/:id')) return findReviewById(request.params.id)?.project_id === project.id;
-  if (route.includes('/media/*')) return Boolean(project.logo) && request.params['*'] === project.logo;
+  if (route.includes('/media/*')) return isOwnMedia(request, project);
   return !('id' in request.params);
 }

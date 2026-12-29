@@ -1,4 +1,4 @@
-<div class="breadcrumbs"><a href="/project"><%= project.name %></a> / <span>Журнал сборов</span></div>
+<div class="breadcrumbs"><%- include('partials/project-crumbs') %> <span>Журнал сборов</span></div>
 
 <div class="page-head">
 	<div>
@@ -16,4 +16,4 @@
 	<% for (const sync of syncs) { %><%- include('partials/sync-row', { sync }) %><% } %>
 </section>
 
-<%- include('partials/pagination', { pageUrl: (page) => `/syncs?page=${page}`, noun: plural(pagination.total, ['сбора', 'сборов', 'сборов']) }) %>
+<%- include('partials/pagination', { pageUrl: (page) => `${base}/syncs?page=${page}`, noun: plural(pagination.total, ['сбора', 'сборов', 'сборов']) }) %>

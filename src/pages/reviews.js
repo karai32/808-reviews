@@ -64,7 +64,7 @@ export default async function reviewPages(app) {
       changed: filters.changed ? 'yes' : '',
       sort: sort === 'new' ? '' : sort,
     };
-    const reviewsUrl = (changes) => listUrl('/reviews', { ...current, ...changes });
+    const reviewsUrl = (changes) => listUrl(`${request.base}/reviews`, { ...current, ...changes });
 
     return reply.view('reviews/list.ejs', {
       title: `Отзывы - ${request.project.name}`,
@@ -91,7 +91,7 @@ export default async function reviewPages(app) {
     if (statusById(body.to)) done = setReviewsStatus(request.project.id, ids, body.to);
 
     const { status, source, rating, q, changed, sort, page } = body;
-    return reply.redirect(listUrl('/reviews', { status, source, rating, q, changed, sort, page, done: String(done) }));
+    return reply.redirect(listUrl(`${request.base}/reviews`, { status, source, rating, q, changed, sort, page, done: String(done) }));
   });
 
   app.get('/reviews/:id', async (request, reply) => {
@@ -101,7 +101,7 @@ export default async function reviewPages(app) {
   app.post('/reviews/:id', async (request, reply) => {
     const current = findReviewById(request.params.id);
     const body = request.body || {};
-    const url = `/reviews/${current.id}`;
+    const url = `${request.base}/reviews/${current.id}`;
 
     if (body.action === 'original') {
       takeSourceVersion(current.id);

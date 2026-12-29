@@ -6,7 +6,9 @@ export function cleanSourceParams(sourceId, input) {
   const params = {};
   const errors = {};
   for (const field of sourceById(sourceId).fields) {
-    const value = String(input[field.id] ?? '').trim();
+    const text = String(input[field.id] ?? '').trim();
+    // Вместо ID можно вставить ссылку на карточку.
+    const value = field.link?.exec(text)?.[1] ?? text;
     if (!value) errors[field.id] = `Заполните поле «${field.title}»`;
     else if (field.pattern && !field.pattern.test(value)) errors[field.id] = `«${field.title}»: ${field.error}`;
     params[field.id] = value;

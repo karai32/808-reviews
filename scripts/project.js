@@ -28,13 +28,13 @@ if (command === 'list') {
   }
 } else if (command === 'add') {
   const [login, name, url] = args;
-  const { project, errors } = cleanProject({ login, name, url }, true);
+  const { project, errors } = cleanProject({ login, name, url });
   if (Object.keys(errors).length > 0) fail(`${Object.values(errors).join('\n')}\n\n${USAGE}`);
 
   const { password } = addProject(project);
   console.log(`Проект «${project.name}» создан.`);
   console.log(`Логин:  ${project.login}\nПароль: ${password}\nСохраните пароль: больше он нигде не показывается.`);
-  console.log('Дальше: войти, в настройках подключить площадки и создать API-ключ.');
+  console.log('Дальше: админу открыть настройки проекта, подключить площадки и создать API-ключ.');
 } else if (command === 'password') {
   const project = projectByLogin(args[0]);
   console.log(`Новый пароль для ${project.login}: ${newPassword(project.id)}\nСохраните пароль: больше он нигде не показывается.`);

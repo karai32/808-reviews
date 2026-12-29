@@ -1,7 +1,7 @@
 <% const status = statusById(review.status); %>
 <div class="breadcrumbs">
-	<a href="/project"><%= project.name %></a> /
-	<a href="/reviews?status=<%= review.status %>"><%= status.listTitle %></a> /
+	<%- include('../partials/project-crumbs') %> 
+	<a href="<%= base %>/reviews?status=<%= review.status %>"><%= status.listTitle %></a> /
 	<span>Отзыв #<%= review.id %></span>
 </div>
 
@@ -10,7 +10,7 @@
 		<h1 class="page-title"><%= review.author || 'Без имени' %></h1>
 		<p class="page-subtitle"><%= sourceTitle(review.source) %> · <%= formatDateShort(review.date) %> <span class="custom-badge status-<%= status.color %>"><%= status.title %></span></p>
 	</div>
-	<% if (nextDraft) { %><a href="/reviews/<%= nextDraft.id %>" class="btn btn-outline-primary btn-pill btn-pill-sm">Следующий черновик <i class="feather-chevron-right"></i></a><% } %>
+	<% if (nextDraft) { %><a href="<%= base %>/reviews/<%= nextDraft.id %>" class="btn btn-outline-primary btn-pill btn-pill-sm">Следующий черновик <i class="feather-chevron-right"></i></a><% } %>
 </div>
 
 <% if (notice) { %><div class="alert alert-success" role="alert"><%= notice %></div><% } %>
@@ -21,7 +21,7 @@
 	<div class="alert alert-warning" role="alert"><strong>Отзыв изменился на площадке</strong> после модерации. На сайт идёт прежняя версия: возьмите новую справа или сохраните текущую, чтобы убрать это предупреждение.</div>
 <% } %>
 
-<form method="post" action="/reviews/<%= review.id %>">
+<form method="post" action="<%= base %>/reviews/<%= review.id %>">
 	<%# Enter в поле нажимает первую кнопку формы: это должно быть сохранение, а не публикация. %>
 	<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Сохранить</button>
 	<div class="row g-4">

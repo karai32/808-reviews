@@ -16,23 +16,14 @@ export function findProjectByKey(keyHash) {
   return db.prepare('SELECT * FROM projects WHERE key_hash = ?').get(keyHash);
 }
 
-export function findProjectBySession(tokenHash) {
-  return db.prepare(`
-    SELECT projects.*
-    FROM sessions
-    JOIN projects ON projects.id = sessions.project_id
-    WHERE sessions.token_hash = ? AND sessions.expires_at > datetime('now')
-  `).get(tokenHash);
-}
-
 export function createProject({ name, url, login, passwordHash }) {
   const result = db.prepare('INSERT INTO projects (name, url, login, password_hash) VALUES (?, ?, ?, ?)')
     .run(name, url, login, passwordHash);
   return result.lastInsertRowid;
 }
 
-export function updateProject(id, { name, url }) {
-  db.prepare('UPDATE projects SET name = ?, url = ? WHERE id = ?').run(name, url, id);
+export function updateProject(id, { name, url, login }) {
+  db.prepare('UPDATE projects SET name = ?, url = ?, login = ? WHERE id = ?').run(name, url, login, id);
 }
 
 export function setProjectLogo(id, file) {
@@ -57,17 +48,4 @@ export function markProjectKeyUsed(id) {
 
 export function deleteProject(id) {
   db.prepare('DELETE FROM projects WHERE id = ?').run(id);
-}
-
-export function createSession({ tokenHash, projectId, days }) {
-  db.prepare(`INSERT INTO sessions (token_hash, project_id, expires_at) VALUES (?, ?, datetime('now', ?))`)
-    .run(tokenHash, projectId, `+${days} days`);
-}
-
-export function deleteSession(tokenHash) {
-  db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
-}
-
-export function deleteExpiredSessions() {
-  db.prepare(`DELETE FROM sessions WHERE expires_at <= datetime('now')`).run();
 }

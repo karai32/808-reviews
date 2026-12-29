@@ -1,0 +1,27 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Проекты</h1>
+		<p class="page-subtitle">Один проект: одна клиника со своим входом, площадками и API-ключом</p>
+	</div>
+	<a href="/projects/new" class="btn btn-primary btn-pill"><i class="feather-plus"></i> Добавить проект</a>
+</div>
+
+<section class="panel">
+	<% if (projects.length === 0) { %><p class="text-muted-2 mb-0">Проектов пока нет</p><% } %>
+	<% for (const { project, counts, sources } of projects) { %>
+		<% const failed = sources.filter((source) => source.lastSync?.error); %>
+		<div class="list-row">
+			<%- include('../partials/project-logo', { project }) %>
+			<div class="list-row__main">
+				<h2 class="list-row__title"><a class="source-link" href="/projects/<%= project.id %>"><%= project.name %></a></h2>
+				<div class="list-row__sub"><%= displayUrl(project.url) %> · логин <%= project.login %></div>
+				<div class="list-row__sub"><%= sources.length > 0 ? sources.map((source) => source.title).join(', ') : 'Площадки не подключены' %></div>
+				<% if (failed.length > 0) { %><div class="list-row__sub sync-error">Последний сбор не удался: <%= failed.map((source) => source.title).join(', ') %></div><% } %>
+			</div>
+			<div class="list-row__aside">
+				<a class="source-link project-drafts" href="/projects/<%= project.id %>/reviews"><%= counts.draft %> <%= plural(counts.draft, ['черновик', 'черновика', 'черновиков']) %></a>
+				<a href="/projects/<%= project.id %>/settings" class="btn btn-outline-primary btn-circle" aria-label="Настройки проекта" title="Настройки проекта"><i class="feather-settings"></i></a>
+			</div>
+		</div>
+	<% } %>
+</section>

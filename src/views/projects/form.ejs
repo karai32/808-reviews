@@ -1,0 +1,82 @@
+<div class="breadcrumbs">
+	<% if (project) { %><%- include('../partials/project-crumbs') %> <span>Настройки</span><% } else { %><a href="/projects">Проекты</a> / <span>Новый проект</span><% } %>
+</div>
+
+<div class="page-head">
+	<div>
+		<h1 class="page-title"><%= project ? 'Настройки проекта' : 'Новый проект' %></h1>
+	</div>
+</div>
+
+<% if (notice) { %><div class="alert alert-success" role="alert"><%= notice %></div><% } %>
+<% if (errors.length > 0) { %>
+	<div class="alert alert-danger" role="alert"><% for (const error of errors) { %><div><%= error %></div><% } %></div>
+<% } %>
+
+<form method="post" action="<%= project ? `${base}/settings` : '/projects/new' %>" autocomplete="off">
+	<div class="row g-4">
+		<div class="col-xl-6">
+			<section class="panel">
+				<h2 class="panel__title">Клиника</h2>
+				<div class="field">
+					<label for="project-name">Название</label>
+					<input id="project-name" name="name" class="form-control" value="<%= form.name %>" required>
+				</div>
+				<div class="field">
+					<label for="project-url">Адрес сайта</label>
+					<input id="project-url" name="url" type="url" class="form-control" value="<%= form.url %>" placeholder="https://" required>
+				</div>
+			</section>
+		</div>
+		<div class="col-xl-6">
+			<section class="panel">
+				<h2 class="panel__title">Вход для клиники</h2>
+				<div class="field">
+					<label for="project-login">Логин</label>
+					<input id="project-login" name="login" class="form-control" value="<%= form.login %>" pattern="[A-Za-z0-9._\-]+" title="Латинские буквы, цифры, точка, дефис и подчёркивание" required>
+				</div>
+				<div class="field">
+					<label for="project-password"><%= project ? 'Новый пароль' : 'Пароль' %></label>
+					<div class="password-row">
+						<input id="project-password" name="password" class="form-control" value="<%= form.password %>" minlength="8" <%= project ? '' : 'required' %>>
+						<button type="button" class="btn btn-outline-primary btn-pill btn-pill-sm" data-generate-password="#project-password">Придумать</button>
+					</div>
+					<p class="field__hint"><%= project ? 'Оставьте пустым, чтобы не менять. После смены клинике нужно войти заново' : 'Не короче 8 символов. Сохраните его: после создания он нигде не показывается' %></p>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<section class="panel" id="sources">
+		<div class="panel__head">
+			<h2 class="panel__title">Площадки</h2>
+			<span class="panel__meta">Сбор каждый день в 02:00 МСК</span>
+		</div>
+		<% for (const source of sources) { %>
+			<% const params = form.sources[source.id]; %>
+			<div class="source-row">
+				<label class="custom_check source-row__check"><%= source.title %>
+					<input type="checkbox" name="sources" value="<%= source.id %>" data-toggle-fields="#fields-<%= source.id %>" <%= params ? 'checked' : '' %>>
+					<span class="checkmark"></span>
+				</label>
+				<fieldset id="fields-<%= source.id %>" <%= params ? '' : 'hidden disabled' %>>
+					<% for (const field of source.fields) { %>
+						<div class="field">
+							<label for="<%= source.id %>-<%= field.id %>"><%= field.title %></label>
+							<input id="<%= source.id %>-<%= field.id %>" name="<%= source.id %>.<%= field.id %>" class="form-control" value="<%= params?.[field.id] || '' %>" required>
+							<p class="field__hint"><%= field.hint %></p>
+						</div>
+					<% } %>
+				</fieldset>
+			</div>
+		<% } %>
+		<% if (project) { %><p class="field__hint">Если снять отметку, сбор с площадки прекратится, а уже собранные отзывы останутся</p><% } %>
+	</section>
+
+	<div class="panel__actions mb-4">
+		<button type="submit" class="btn btn-primary btn-pill"><%= project ? 'Сохранить' : 'Создать проект' %></button>
+		<a href="<%= project ? base : '/projects' %>" class="btn btn-outline-primary btn-pill">Отмена</a>
+	</div>
+</form>
+
+<% if (project) { %><%- include('../partials/api-key') %><% } %>

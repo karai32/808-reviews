@@ -2,7 +2,7 @@
 	const hidden = (names) => names.flatMap((name) => [current[name]].flat().filter(Boolean).map((value) => ({ name, value })));
 	const isFiltered = filters.search || filters.sources.length > 0 || filters.ratings.length > 0 || filters.changed;
 %>
-<div class="breadcrumbs"><a href="/project"><%= project.name %></a> / <span>Отзывы</span></div>
+<div class="breadcrumbs"><%- include('../partials/project-crumbs') %> <span>Отзывы</span></div>
 
 <div class="page-head">
 	<div>
@@ -24,7 +24,7 @@
 	</ul>
 </div>
 
-<form class="search-pill" method="get" action="/reviews">
+<form class="search-pill" method="get" action="<%= base %>/reviews">
 	<i class="feather-search"></i>
 	<input type="search" name="q" class="form-control" placeholder="Найти отзыв: автор или текст" value="<%= filters.search %>">
 	<% for (const field of hidden(['status', 'source', 'rating', 'changed', 'sort'])) { %><input type="hidden" name="<%= field.name %>" value="<%= field.value %>"><% } %>
@@ -35,7 +35,7 @@
 		<button type="button" class="filter-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
 			Площадки: <%= filters.sources.length === 0 ? 'Все' : filters.sources.length %> <i class="feather-chevron-down"></i>
 		</button>
-		<form class="dropdown-menu" method="get" action="/reviews">
+		<form class="dropdown-menu" method="get" action="<%= base %>/reviews">
 			<% for (const source of sources) { %>
 				<label class="custom_check"><%= source.title %>
 					<input type="checkbox" name="source" value="<%= source.id %>" <%= filters.sources.includes(source.id) ? 'checked' : '' %>>
@@ -51,7 +51,7 @@
 		<button type="button" class="filter-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
 			Оценка: <%= filters.ratings.length === 0 ? 'Любая' : filters.ratings.join(', ') %> <i class="feather-chevron-down"></i>
 		</button>
-		<form class="dropdown-menu" method="get" action="/reviews">
+		<form class="dropdown-menu" method="get" action="<%= base %>/reviews">
 			<% for (const rating of ratings) { %>
 				<label class="custom_check"><%= rating %> ★
 					<input type="checkbox" name="rating" value="<%= rating %>" <%= filters.ratings.includes(rating) ? 'checked' : '' %>>
@@ -77,7 +77,7 @@
 	</div>
 </div>
 
-<form method="post" action="/reviews/status" data-bulk>
+<form method="post" action="<%= base %>/reviews/status" data-bulk>
 	<% for (const field of hidden(['status', 'source', 'rating', 'q', 'changed', 'sort'])) { %><input type="hidden" name="<%= field.name %>" value="<%= field.value %>"><% } %>
 	<input type="hidden" name="page" value="<%= pagination.page %>">
 
@@ -108,7 +108,7 @@
 				</label>
 				<div class="list-row__main">
 					<h3 class="review-row__title">
-						<a href="/reviews/<%= review.id %>"><%= review.author || 'Без имени' %></a>
+						<a href="<%= base %>/reviews/<%= review.id %>"><%= review.author || 'Без имени' %></a>
 						<%- include('../partials/stars', { rating: review.rating }) %>
 						<% if (filters.status === '') { %><span class="custom-badge status-<%= status.color %>"><%= status.title %></span><% } %>
 						<% if (isEdited(review)) { %><span class="custom-badge status-blue">Отредактирован</span><% } %>
@@ -117,7 +117,7 @@
 					<p class="review-row__text"><%= review.text || 'Без текста' %></p>
 					<div class="meta-items"><span><%= sourceTitle(review.source) %></span><span><%= formatDate(review.date) %></span><% if (review.published_at) { %><span>Опубликован: <b><%= formatDate(review.published_at) %></b></span><% } %></div>
 				</div>
-				<a href="/reviews/<%= review.id %>" class="btn btn-outline-primary btn-circle" aria-label="Открыть отзыв"><i class="feather-edit-3"></i></a>
+				<a href="<%= base %>/reviews/<%= review.id %>" class="btn btn-outline-primary btn-circle" aria-label="Открыть отзыв"><i class="feather-edit-3"></i></a>
 			</div>
 		<% } %>
 	</section>

@@ -6,19 +6,30 @@
 
 	<nav class="app-menu">
 		<ul>
-			<li><a href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>"><i class="feather-user"></i><span>Профиль</span></a></li>
-			<li><a href="/project" class="<%= isActive('/project') || isActive('/syncs') ? 'active' : '' %>"><i class="feather-layers"></i><span>Проект</span></a></li>
-			<li><a href="/reviews" class="<%= isActive('/reviews') ? 'active' : '' %>"><i class="feather-message-square"></i><span>Отзывы</span><% if (draftsCount > 0) { %><span class="app-menu__count" title="Ждут модерации"><%= draftsCount %></span><% } %></a></li>
-			<li><a href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>"><i class="feather-settings"></i><span>Настройки</span></a></li>
+			<% if (isAdmin) { %>
+				<li class="app-menu__submenu">
+					<a href="/projects" class="<%= isActive('/projects') ? 'active' : '' %>"><i class="feather-layers"></i><span>Проекты</span></a>
+					<% if (project) { %>
+						<ul>
+							<li><a href="<%= base %>" class="<%= currentPath === base || isActive(`${base}/syncs`) ? 'active' : '' %>"><span class="app-menu__name"><%= project.name %></span></a></li>
+							<li><a href="<%= base %>/reviews" class="<%= isActive(`${base}/reviews`) ? 'active' : '' %>"><span>Отзывы</span><%- include('drafts-count') %></a></li>
+							<li><a href="<%= base %>/settings" class="<%= isActive(`${base}/settings`) ? 'active' : '' %>"><span>Настройки проекта</span></a></li>
+						</ul>
+					<% } %>
+				</li>
+				<li><a href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>"><i class="feather-settings"></i><span>Настройки</span></a></li>
+			<% } else { %>
+				<li><a href="<%= base %>" class="<%= currentPath === base || isActive(`${base}/syncs`) ? 'active' : '' %>"><i class="feather-layers"></i><span>Проект</span></a></li>
+				<li><a href="<%= base %>/reviews" class="<%= isActive(`${base}/reviews`) ? 'active' : '' %>"><i class="feather-message-square"></i><span>Отзывы</span><%- include('drafts-count') %></a></li>
+			<% } %>
 		</ul>
 	</nav>
 
 	<div class="app-user dropup">
 		<button type="button" class="app-user__button" data-bs-toggle="dropdown" aria-expanded="false">
-			<%- include('project-logo', { project, className: 'avatar app-user__avatar' }) %><span><%= project.name %></span>
+			<% if (isAdmin) { %><span class="avatar app-user__avatar"><i class="feather-user"></i></span><span>Администратор</span><% } else { %><%- include('project-logo', { project: account, className: 'avatar app-user__avatar' }) %><span><%= account.name %></span><% } %>
 		</button>
 		<div class="dropdown-menu">
-			<a class="dropdown-item" href="/profile">Профиль</a>
 			<form method="post" action="/logout">
 				<button class="dropdown-item" type="submit">Выйти</button>
 			</form>

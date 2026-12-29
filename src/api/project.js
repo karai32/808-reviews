@@ -17,7 +17,7 @@ export default async function projectApi(app) {
   });
 
   app.patch('/project', async (request, reply) => {
-    const { project, errors } = cleanProject({ ...request.project, ...request.body }, false);
+    const { project, errors } = cleanProject({ ...request.project, ...request.body, login: request.project.login }, request.project);
     if (hasErrors(errors)) return sendValidationErrors(reply, errors);
 
     updateProject(request.project.id, project);

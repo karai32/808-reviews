@@ -45,6 +45,21 @@ $(function () {
 		this.select();
 	});
 
+	$(document).on('change', '[data-toggle-fields]', function () {
+		$($(this).data('toggle-fields')).prop({ hidden: !this.checked, disabled: !this.checked }).find('input').first().trigger('focus');
+	});
+
+	$(document).on('click', '[data-generate-password]', function () {
+		var letters = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+		var password = '';
+		while (password.length < 12) {
+			// Числа, на которых остаток от деления давал бы перекос, пропускаются.
+			var number = crypto.getRandomValues(new Uint8Array(1))[0];
+			if (number < 256 - 256 % letters.length) password += letters[number % letters.length];
+		}
+		$($(this).data('generate-password')).val(password).trigger('select');
+	});
+
 	$(document).on('submit', 'form[data-confirm]', function (event) {
 		if (!window.confirm($(this).data('confirm'))) event.preventDefault();
 	});

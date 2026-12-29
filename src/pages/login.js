@@ -1,9 +1,8 @@
-import { findProjectByLogin } from '../db/projects.js';
-import { checkPassword, logIn, logOut } from '../logic/auth.js';
+import { findAccount, logIn, logOut } from '../logic/auth.js';
 
 export default async function loginPages(app) {
   app.get('/login', async (request, reply) => {
-    if (request.project) return reply.redirect('/');
+    if (request.session) return reply.redirect('/');
     return reply.view('login.ejs', { title: 'Вход', login: '', error: false }, { layout: 'layouts/auth.ejs' });
   });
 
@@ -12,12 +11,12 @@ export default async function loginPages(app) {
     const login = String(form.login || '').trim();
     const password = String(form.password || '');
 
-    const project = findProjectByLogin(login);
-    if (!project || !checkPassword(password, project.password_hash)) {
+    const account = findAccount(login, password);
+    if (!account) {
       return reply.code(401).view('login.ejs', { title: 'Вход', login, error: true }, { layout: 'layouts/auth.ejs' });
     }
 
-    logIn(reply, project.id);
+    logIn(reply, account.projectId);
     return reply.redirect('/');
   });
 

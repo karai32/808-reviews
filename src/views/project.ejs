@@ -1,8 +1,8 @@
-<div class="breadcrumbs"><span><%= project.name %></span></div>
+<div class="breadcrumbs"><% if (isAdmin) { %><a href="/projects">Проекты</a> / <% } %><span><%= project.name %></span></div>
 
 <div class="page-head">
 	<div class="project-head">
-		<form method="post" action="/project/logo" enctype="multipart/form-data">
+		<form method="post" action="<%= base %>/logo" enctype="multipart/form-data">
 			<label class="project-logo-change" title="Сменить аватарку">
 				<%- include('partials/project-logo', { project }) %>
 				<span class="project-logo-change__icon"><i class="feather-camera"></i></span>
@@ -14,7 +14,7 @@
 			<p class="page-subtitle"><i class="feather-link"></i><a href="<%= project.url %>" target="_blank" rel="noopener"><%= displayUrl(project.url) %></a></p>
 		</div>
 	</div>
-	<form method="post" action="/syncs">
+	<form method="post" action="<%= base %>/syncs">
 		<button type="submit" class="btn btn-primary btn-pill" <%= syncing || !sources.some((source) => source.isConnected) ? 'disabled' : '' %>><i class="feather-refresh-cw"></i> <%= syncing ? 'Идёт сбор' : 'Собрать сейчас' %></button>
 	</form>
 </div>
@@ -26,7 +26,7 @@
 	<div class="alert alert-secondary" role="alert" data-auto-refresh="5">Собираем отзывы с площадок. Обычно это занимает до минуты, страница обновляется сама.</div>
 <% } %>
 <% if (sources.length === 0) { %>
-	<div class="alert alert-warning" role="alert">Площадки ещё не подключены. Укажите ID клиники на площадках в <a href="/settings">настройках</a>, и отзывы соберутся сами.</div>
+	<div class="alert alert-warning" role="alert">Площадки ещё не подключены. <% if (isAdmin) { %>Отметьте их в <a href="<%= base %>/settings#sources">настройках проекта</a>, и отзывы соберутся сами.<% } else { %>Их подключает администратор.<% } %></div>
 <% } %>
 
 <div class="row g-4">
@@ -42,26 +42,26 @@
 			<% for (const review of drafts) { %>
 				<div class="list-row">
 					<div class="list-row__main">
-						<h3 class="review-row__title"><a href="/reviews/<%= review.id %>"><%= review.author || 'Без имени' %></a> <%- include('partials/stars', { rating: review.rating }) %></h3>
+						<h3 class="review-row__title"><a href="<%= base %>/reviews/<%= review.id %>"><%= review.author || 'Без имени' %></a> <%- include('partials/stars', { rating: review.rating }) %></h3>
 						<p class="review-row__text review-row__text-short"><%= review.text || 'Без текста' %></p>
 						<div class="meta-items"><span><%= sourceTitle(review.source) %></span><span><%= formatDate(review.date) %></span></div>
 					</div>
-					<a href="/reviews/<%= review.id %>" class="btn btn-outline-primary btn-circle" aria-label="Открыть отзыв"><i class="feather-arrow-up-right"></i></a>
+					<a href="<%= base %>/reviews/<%= review.id %>" class="btn btn-outline-primary btn-circle" aria-label="Открыть отзыв"><i class="feather-arrow-up-right"></i></a>
 				</div>
 			<% } %>
-			<a href="/reviews" class="btn btn-outline-primary btn-pill w-100 panel__footer">Перейти к модерации</a>
+			<a href="<%= base %>/reviews" class="btn btn-outline-primary btn-pill w-100 panel__footer">Перейти к модерации</a>
 		</section>
 
 		<section class="panel">
 			<div class="panel__head">
 				<h2 class="panel__title">Площадки</h2>
-				<span class="panel__meta"><a href="/settings">Настроить</a></span>
+				<% if (isAdmin) { %><span class="panel__meta"><a href="<%= base %>/settings#sources">Настроить</a></span><% } %>
 			</div>
 			<% if (sources.length === 0) { %><p class="panel__empty">Площадок пока нет</p><% } %>
 			<% for (const source of sources) { %>
 				<div class="list-row">
 					<div class="list-row__main">
-						<h3 class="list-row__title"><a class="source-link" href="/reviews?status=all&source=<%= source.id %>"><%= source.title %></a><% if (!source.isConnected) { %> <span class="custom-badge status-grey">Отключена</span><% } %></h3>
+						<h3 class="list-row__title"><a class="source-link" href="<%= base %>/reviews?status=all&source=<%= source.id %>"><%= source.title %></a><% if (!source.isConnected) { %> <span class="custom-badge status-grey">Отключена</span><% } %></h3>
 						<div class="list-row__sub">
 							<%= source.count %> <%= plural(source.count, ['отзыв', 'отзыва', 'отзывов']) %><% if (source.lastDate) { %> · последний <%= formatDate(source.lastDate) %><% } %>
 						</div>
@@ -76,16 +76,16 @@
 	<div class="col-xl-4">
 		<section class="panel">
 			<div class="panel__head"><h2 class="panel__title">Отзывы</h2></div>
-			<div class="info-row"><span class="info-row__label"><a href="/reviews?status=all">Всего собрано</a></span><span class="info-row__value"><%= counts.draft + counts.published + counts.rejected %></span></div>
-			<div class="info-row"><span class="info-row__label"><a href="/reviews?status=draft">Черновики</a></span><span class="info-row__value"><%= counts.draft %></span></div>
-			<div class="info-row"><span class="info-row__label"><a href="/reviews?status=published">Опубликованы</a></span><span class="info-row__value"><%= counts.published %></span></div>
-			<div class="info-row"><span class="info-row__label"><a href="/reviews?status=rejected">Отклонены</a></span><span class="info-row__value"><%= counts.rejected %></span></div>
+			<div class="info-row"><span class="info-row__label"><a href="<%= base %>/reviews?status=all">Всего собрано</a></span><span class="info-row__value"><%= counts.draft + counts.published + counts.rejected %></span></div>
+			<div class="info-row"><span class="info-row__label"><a href="<%= base %>/reviews?status=draft">Черновики</a></span><span class="info-row__value"><%= counts.draft %></span></div>
+			<div class="info-row"><span class="info-row__label"><a href="<%= base %>/reviews?status=published">Опубликованы</a></span><span class="info-row__value"><%= counts.published %></span></div>
+			<div class="info-row"><span class="info-row__label"><a href="<%= base %>/reviews?status=rejected">Отклонены</a></span><span class="info-row__value"><%= counts.rejected %></span></div>
 		</section>
 
 		<section class="panel">
 			<div class="panel__head">
 				<h2 class="panel__title">Последние сборы</h2>
-				<span class="panel__meta"><a href="/syncs">Журнал</a></span>
+				<span class="panel__meta"><a href="<%= base %>/syncs">Журнал</a></span>
 			</div>
 			<% if (syncs.length === 0) { %><p class="panel__empty">Сборов ещё не было</p><% } %>
 			<% for (const sync of syncs) { %><%- include('partials/sync-row', { sync }) %><% } %>

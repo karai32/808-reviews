@@ -11,15 +11,15 @@ const LOGO_NOTICES = {
 const SYNCS_PER_PAGE = 20;
 
 export default async function projectPages(app) {
-  app.get('/project', async (request, reply) => reply.view('project.ejs', {
+  app.get('/', async (request, reply) => reply.view('project.ejs', {
     title: request.project.name,
     ...dashboardData(request.project.id),
     logoNotice: LOGO_NOTICES[request.query.logo],
   }, { layout: 'layouts/app.ejs' }));
 
-  app.post('/project/logo', async (request, reply) => {
+  app.post('/logo', async (request, reply) => {
     const saved = await saveProjectLogo(request.project, request);
-    return reply.redirect(`/project?logo=${saved ? 'saved' : 'error'}`);
+    return reply.redirect(`${request.base}?logo=${saved ? 'saved' : 'error'}`);
   });
 
   app.get('/syncs', async (request, reply) => {
@@ -34,6 +34,6 @@ export default async function projectPages(app) {
 
   app.post('/syncs', async (request, reply) => {
     requestSync(request.project.id);
-    return reply.redirect('/project');
+    return reply.redirect(request.base);
   });
 }

@@ -6,7 +6,7 @@ process.env.PORT = '3987';
 const BASE = 'http://127.0.0.1:3987';
 
 const { addProject } = await import('../src/logic/projects.js');
-const { newApiKey } = await import('../src/logic/auth.js');
+const { newAdminPassword, newApiKey } = await import('../src/logic/auth.js');
 const { getReviews } = await import('../src/db/reviews.js');
 const { saveSync } = await import('../src/db/syncs.js');
 
@@ -42,7 +42,7 @@ after(() => setImmediate(() => process.exit()));
 
 test('без ключа и без входа ничего не видно', async () => {
   assert.equal((await api('nobody', 'GET', '/reviews')).status, 401);
-  for (const path of ['/project', '/reviews', '/settings', `/reviews/${clinics.one.ids[0]}`]) {
+  for (const path of ['/project', '/project/reviews', '/projects', '/projects/new', `/projects/${clinics.one.id}/settings`, '/settings']) {
     const response = await page(path);
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('location'), '/login');
@@ -97,13 +97,17 @@ test('площадка подключается и отключается чер
   assert.equal((await api('two', 'DELETE', '/sources/2gis')).status, 404);
 });
 
-test('вход, страницы и модерация в админке', async () => {
-  assert.equal((await page('/login', { login: 'one', password: 'нет' })).status, 401);
-  const login = await page('/login', { login: 'one', password: clinics.one.password });
-  assert.equal(login.status, 302);
-  cookie = login.headers.get('set-cookie').split(';')[0];
+async function logInAs(login, password) {
+  const response = await page('/login', { login, password });
+  assert.equal(response.status, 302);
+  cookie = response.headers.get('set-cookie').split(';')[0];
+}
 
-  for (const path of ['/project', '/reviews', '/reviews?status=all&rating=5&source=yandex&q=отзыв&sort=old', '/syncs', '/settings', '/settings/api', '/profile']) {
+test('клиника: вход, страницы и модерация', async () => {
+  assert.equal((await page('/login', { login: 'one', password: 'нет' })).status, 401);
+  await logInAs('one', clinics.one.password);
+
+  for (const path of ['/project', '/project/reviews', '/project/reviews?status=all&rating=5&source=yandex&q=отзыв&sort=old', '/project/syncs']) {
     const response = await page(path);
     const html = await response.text();
     assert.equal(response.status, 200, path);
@@ -111,20 +115,75 @@ test('вход, страницы и модерация в админке', async
   }
 
   const [, second, third] = clinics.one.ids;
-  assert.equal((await page(`/reviews/${second}`)).status, 200);
-  await page(`/reviews/${second}`, { author: 'Анна', text: 'Правка', rating: '4', action: 'published' });
+  assert.equal((await page(`/project/reviews/${second}`)).status, 200);
+  await page(`/project/reviews/${second}`, { author: 'Анна', text: 'Правка', rating: '4', action: 'published' });
   const { data } = await api('one', 'GET', `/reviews/${second}`);
   assert.deepEqual([data.status, data.author, data.text, data.rating], ['published', 'Анна', 'Правка', 4]);
 
-  const bulk = await page('/reviews/status', { ids: String(third), to: 'rejected', status: 'draft' });
-  assert.equal(bulk.headers.get('location'), '/reviews?status=draft&done=1');
+  const bulk = await page('/project/reviews/status', { ids: String(third), to: 'rejected', status: 'draft' });
+  assert.equal(bulk.headers.get('location'), '/project/reviews?status=draft&done=1');
   assert.equal((await api('one', 'GET', `/reviews/${third}`)).data.status, 'rejected');
 
   const foreign = clinics.two.ids[0];
-  const missing = await page(`/reviews/${foreign}`);
+  const missing = await page(`/project/reviews/${foreign}`);
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /Страница не найдена/);
-  assert.equal((await page(`/reviews/${foreign}`, { author: 'x', text: 'x', action: 'published' })).status, 404);
-  await page('/reviews/status', { ids: String(foreign), to: 'published' });
+  assert.equal((await page(`/project/reviews/${foreign}`, { author: 'x', text: 'x', action: 'published' })).status, 404);
+  await page('/project/reviews/status', { ids: String(foreign), to: 'published' });
   assert.equal((await api('two', 'GET', '/reviews')).data.length, 0);
+});
+
+test('клинике разделы админа недоступны', async () => {
+  for (const path of ['/projects', '/projects/new', `/projects/${clinics.one.id}`, `/projects/${clinics.one.id}/settings`, '/settings', '/settings/api']) {
+    assert.equal((await page(path)).status, 404, path);
+  }
+  const { id } = clinics.one;
+  assert.equal((await page('/projects/new', { name: 'x' })).status, 404);
+  assert.equal((await page(`/projects/${id}/settings`, { name: 'x', url: 'https://x.ru', login: 'x' })).status, 404);
+  assert.equal((await page(`/projects/${id}/settings/api-key`, {})).status, 404);
+  assert.equal((await api('one', 'GET', '/project')).data.project.name, 'one');
+});
+
+test('админ создаёт проект и настраивает площадки', async () => {
+  await logInAs('boss', newAdminPassword('boss'));
+  assert.equal((await page('/')).headers.get('location'), '/projects');
+  assert.equal((await page('/project')).status, 404);
+
+  const form = { name: 'Новая', url: 'https://new.ru', login: 'new', password: 'new-password', sources: 'yandex' };
+  for (const wrong of [{ login: 'one' }, { login: 'boss' }, { password: '' }, { password: 'short' }, { 'yandex.org': 'https://ya.ru' }]) {
+    const response = await page('/projects/new', { ...form, 'yandex.org': '1', ...wrong });
+    assert.equal(response.status, 400, JSON.stringify(wrong));
+  }
+
+  const created = await page('/projects/new', { ...form, 'yandex.org': 'https://yandex.ru/maps/org/klinika/125763787782/reviews/?ll=1' });
+  const location = created.headers.get('location');
+  const base = location.replace(/\/settings.*/, '');
+  assert.match(location, /^\/projects\/\d+\/settings\?done=created$/);
+  assert.match(await (await page(location)).text(), /value="125763787782"/);
+
+  const key = (await (await page(`${base}/settings/api-key`, {})).text()).match(/808rv_[\w-]{20,}/)[0];
+  clinics.new = { key };
+  const connected = async () => (await api('new', 'GET', '/sources')).data.filter((source) => source.isConnected).map((source) => [source.id, source.params]);
+  assert.deepEqual(await connected(), [['yandex', { org: '125763787782' }]]);
+
+  // Площадка меняется на другую, пустой пароль оставляет прежний.
+  await page(`${base}/settings`, { ...form, password: '', sources: '2gis', '2gis.branch': '2gis.ru/moscow/firm/70000001099692142/tab/reviews' });
+  assert.deepEqual(await connected(), [['2gis', { branch: '70000001099692142' }]]);
+
+  for (const path of ['/projects', '/projects/new', base, `${base}/reviews`, `${base}/syncs`, '/settings', '/settings/api']) {
+    assert.equal((await page(path)).status, 200, path);
+  }
+  await logInAs('new', 'new-password');
+  assert.equal((await page('/')).headers.get('location'), '/project');
+});
+
+test('админ модерирует отзывы любого проекта, но только внутри него', async () => {
+  await logInAs('boss', newAdminPassword('boss'));
+  const [id] = clinics.two.ids;
+  const url = `/projects/${clinics.two.id}/reviews/${id}`;
+  assert.equal((await page(url)).status, 200);
+  assert.equal((await page(url, { author: 'Анна', text: 'Правка', rating: '5', action: 'published' })).headers.get('location'), `${url}?done=published`);
+  assert.equal((await api('two', 'GET', `/reviews/${id}`)).data.status, 'published');
+  assert.equal((await page(`/projects/${clinics.one.id}/reviews/${id}`)).status, 404);
+  assert.equal((await page('/projects/999')).status, 404);
 });

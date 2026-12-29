@@ -10,7 +10,7 @@
 	<h2 class="panel__title">Как подключиться</h2>
 	<table class="api-table">
 		<tr><th>Адрес</th><td><code><%= apiUrl %></code></td></tr>
-		<tr><th>Ключ</th><td>Заголовок в каждом запросе: <code>Authorization: Bearer &lt;ключ&gt;</code>. Ключ создаётся в <a href="/settings">Настройках</a>, у проекта он один. По ключу доступен только свой проект.</td></tr>
+		<tr><th>Ключ</th><td>Заголовок в каждом запросе: <code>Authorization: Bearer &lt;ключ&gt;</code>. Ключ создаётся в настройках <a href="/projects">проекта</a>, у проекта он один. По ключу доступен только свой проект.</td></tr>
 		<tr><th>Тело запроса</th><td>JSON с заголовком <code>Content-Type: application/json</code> (кроме загрузки аватарки). У запросов без тела этот заголовок не передавать.</td></tr>
 		<tr><th>Ответ</th><td>Успех: <code>{"ok": true, "data": ...}</code>, ошибка: <code>{"ok": false, "error": {...}}</code>.</td></tr>
 		<tr><th>Списки</th><td>По страницам: <code>?page=2&amp;perPage=20</code> (по умолчанию 10, максимум 100). В <code>meta</code> номер страницы и сколько всего.</td></tr>

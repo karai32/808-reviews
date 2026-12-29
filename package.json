@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "admin": "node scripts/admin.js",
     "project": "node scripts/project.js",
     "test": "node --test"
   },
