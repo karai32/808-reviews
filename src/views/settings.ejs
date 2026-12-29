@@ -1,16 +1,8 @@
 <div class="page-head">
 	<div>
 		<h1 class="page-title">Настройки</h1>
+		<p class="page-subtitle">Ключ админа управляет всеми проектами. Для сайта клиники создайте отдельный ключ в настройках её проекта</p>
 	</div>
 </div>
 
-<section class="panel">
-	<div class="list-row">
-		<span class="icon-box icon-box-outline"><i class="feather-book-open"></i></span>
-		<div class="list-row__main">
-			<h2 class="list-row__title"><a class="source-link" href="/settings/api">Справка по API</a></h2>
-			<div class="list-row__sub">Адреса, параметры и примеры ответов. Ключ у каждого проекта свой, он в настройках проекта</div>
-		</div>
-		<a href="/settings/api" class="btn btn-outline-primary btn-circle" aria-label="Открыть справку"><i class="feather-arrow-up-right"></i></a>
-	</div>
-</section>
+<%- include('partials/api-key', { owner: admin, action: '/settings/api-key', hint: 'Ключа пока нет. С ним по API доступны все проекты: создание, настройка, модерация' }) %>

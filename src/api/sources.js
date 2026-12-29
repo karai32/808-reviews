@@ -1,9 +1,9 @@
-import { findSource } from '../db/sources.js';
+import { deleteSource, findSource, saveSource } from '../db/sources.js';
 import { countSyncs, getSyncs } from '../db/syncs.js';
 import { paginate } from '../logic/lists.js';
 import { projectSources } from '../logic/projects.js';
-import { cleanSourceParams, deleteSource, requestSync, saveSource } from '../logic/sources.js';
-import { isSyncing } from '../sync/queue.js';
+import { cleanSourceParams } from '../logic/sources.js';
+import { isSyncing, requestSync } from '../sync/queue.js';
 import { sourceById } from '../sync/sources.js';
 import { formatSource, formatSync, hasErrors, pageMeta, perPageOf, sendData, sendError, sendValidationErrors } from './json.js';
 

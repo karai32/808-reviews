@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { findAdmin, findAdminByKey, markAdminKeyUsed, saveAdmin, setAdminKey } from '../db/admin.js';
 import {
   findProjectByKey,
   findProjectByLogin,
@@ -7,7 +8,7 @@ import {
   setProjectPassword,
 } from '../db/projects.js';
 import { findReviewById } from '../db/reviews.js';
-import { createSession, deleteExpiredSessions, deleteSession, findAdmin, findSession, saveAdmin } from '../db/sessions.js';
+import { createSession, deleteExpiredSessions, deleteSession, findSession } from '../db/sessions.js';
 
 function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
@@ -33,22 +34,12 @@ export function isLogin(login) {
   return /^[A-Za-z0-9._-]+$/.test(login);
 }
 
-function randomPassword() {
-  return randomBytes(9).toString('base64url');
-}
-
 export function setPassword(projectId, password) {
   setProjectPassword(projectId, hashPassword(password));
 }
 
-export function newPassword(projectId) {
-  const password = randomPassword();
-  setPassword(projectId, password);
-  return password;
-}
-
 export function newAdminPassword(login) {
-  const password = randomPassword();
+  const password = randomBytes(9).toString('base64url');
   saveAdmin({ login, passwordHash: hashPassword(password) });
   return password;
 }
@@ -94,28 +85,41 @@ export function requestSession(request) {
 
 const API_KEY_PREFIX = '808rv_';
 
-export function newApiKey(projectId) {
+function createKey(save) {
   const key = API_KEY_PREFIX + randomBytes(32).toString('base64url');
-  setProjectKey(projectId, { keyHash: sha256(key), keyStart: key.slice(0, 10) });
+  save({ keyHash: sha256(key), keyStart: key.slice(0, 10) });
   return key;
 }
 
-export function keyProject(request) {
+export function newProjectKey(projectId) {
+  return createKey((key) => setProjectKey(projectId, key));
+}
+
+export function newAdminKey() {
+  return createKey(setAdminKey);
+}
+
+// Чей это ключ: админа или одного проекта.
+export function keyOwner(request) {
   const header = request.headers.authorization || '';
   if (!header.startsWith('Bearer ')) return undefined;
+  const keyHash = sha256(header.slice('Bearer '.length).trim());
 
-  const project = findProjectByKey(sha256(header.slice('Bearer '.length).trim()));
-  if (project) markProjectKeyUsed(project.id);
-  return project;
+  const project = findProjectByKey(keyHash);
+  if (project) {
+    markProjectKeyUsed(project.id);
+    return { isAdmin: false, project };
+  }
+  if (!findAdminByKey(keyHash)) return undefined;
+  markAdminKeyUsed();
+  return { isAdmin: true };
 }
 
-export function isOwnMedia(request, project) {
-  return Boolean(project.logo) && request.params['*'] === project.logo;
+export function isOwnMedia({ isAdmin, project, params }) {
+  return isAdmin || (Boolean(project.logo) && params['*'] === project.logo);
 }
 
-export function isOwnRoute(request, project) {
-  const route = request.routeOptions.url || '';
-  if (route.includes('/reviews/:id')) return findReviewById(request.params.id)?.project_id === project.id;
-  if (route.includes('/media/*')) return isOwnMedia(request, project);
-  return !('id' in request.params);
+// :id в адресах бывает только у отзывов.
+export function isOwnReview({ project, params }) {
+  return !('id' in params) || findReviewById(params.id)?.project_id === project.id;
 }

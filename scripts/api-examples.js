@@ -8,14 +8,14 @@ process.env.AUTO_SYNC = 'off';
 process.env.PORT = '3986';
 const BASE = 'http://127.0.0.1:3986';
 
-const { addProject } = await import('../src/logic/projects.js');
-const { newApiKey } = await import('../src/logic/auth.js');
-const { saveSource } = await import('../src/db/sources.js');
+const { saveProject } = await import('../src/logic/projects.js');
+const { newAdminKey, newAdminPassword, newProjectKey } = await import('../src/logic/auth.js');
 const { saveSync } = await import('../src/db/syncs.js');
 
-const { id: projectId } = addProject({ name: 'Клиника', url: 'https://example.com', login: 'clinic' });
-const key = newApiKey(projectId);
-saveSource(projectId, 'yandex', { org: '125763787782' });
+const projectId = saveProject(null, { name: 'Клиника', url: 'https://example.com', login: 'clinic' }, { yandex: { org: '125763787782' } });
+const key = newProjectKey(projectId);
+newAdminPassword('admin');
+const admin = { key: newAdminKey() };
 saveSync({
   projectId,
   source: 'yandex',
@@ -45,13 +45,14 @@ async function call(section, title, note, method, path, body, options = {}) {
   const request = [`${method} ${path}`];
   if (options.formText) request.push(options.formText);
   else if (body) request.push(...JSON.stringify(body, null, 2).split('\n'));
-  examples.push({ section, title, note, request, status: response.status, response: JSON.stringify(shorten(json), null, 2).split('\n') });
+  examples.push({ section, title, note, request, status: response.status, response: JSON.stringify(shorten(json), null, 2).replace(/808rv_[\w-]{20,}/g, '808rv_...').split('\n') });
 }
 
 const FOR_SITE = 'Для сайта';
 const MODERATION = 'Модерация';
 const SOURCES = 'Площадки и сбор';
 const PROJECT = 'Проект и справочники';
+const ADMIN = 'Управление проектами (ключ админа)';
 const ERRORS = 'Ошибки';
 
 await call(MODERATION, 'Отзывы на модерации', 'status: draft, published, rejected или all. Остальные параметры: sources=yandex,2gis, ratings=1,2, q (поиск по автору и тексту), changed=yes (изменились на площадке после модерации), sort (варианты в /api/catalog), page, perPage. В meta.counts число отзывов по статусам с учётом остальных фильтров.', 'GET', '/api/reviews?status=draft&sort=new');
@@ -79,10 +80,19 @@ const form = new FormData();
 form.append('logo', new Blob([png]), 'logo.png');
 await call(PROJECT, 'Загрузить аватарку', 'PNG, JPEG или WebP до 2 МБ. Сам файл отдаётся по logoUrl с тем же ключом.', 'POST', '/api/project/logo', form, { formText: 'multipart/form-data, поле logo: файл картинки' });
 await call(PROJECT, 'Справочники', 'Статусы, сортировки, площадки и поля их настроек. В примере списки сокращены.', 'GET', '/api/catalog');
+await call(ADMIN, 'Создать проект', 'login и password: вход клиники, пароль не короче 8 символов. sources можно не передавать и подключить площадки позже.', 'POST', '/api/projects', {
+  name: 'Новая клиника', url: 'https://example.org', login: 'new-clinic', password: 'пароль-клиники', sources: { '2gis': { branch: 'https://2gis.ru/moscow/firm/70000001099692142' } },
+}, admin);
+await call(ADMIN, 'Список проектов', 'У каждого проекта число отзывов по статусам и подключённые площадки. apiKey: начало ключа и когда им пользовались, или null. В примере списки сокращены.', 'GET', '/api/projects', undefined, admin);
+await call(ADMIN, 'Изменить проект', 'Можно передать только то, что меняется: name, url, login, password. После смены пароля клинике нужно войти заново.', 'PATCH', '/api/projects/2', { login: 'clinic-2' }, admin);
+await call(ADMIN, 'Выпустить ключ клиники', 'Ключ показывается один раз, прежний сразу перестаёт работать.', 'POST', '/api/projects/2/api-key', undefined, admin);
+await call(ADMIN, 'Работа внутри проекта', 'Отзывы, площадки, сборы и аватарка: те же запросы, что с ключом клиники, но с /api/projects/:projectId в начале. Вместо /api/project: /api/projects/:projectId.', 'GET', '/api/projects/1/reviews?status=draft', undefined, admin);
+await call(ADMIN, 'Удалить проект', 'Вместе с отзывами, входом и ключом клиники. Вернуть нельзя.', 'DELETE', '/api/projects/2', undefined, admin);
+await call(ERRORS, 'Ключ клиники вместо ключа админа', '', 'GET', '/api/projects');
 await call(ERRORS, 'Нет ключа или ключ неверный', '', 'GET', '/api/reviews', undefined, { key: 'wrong-key' });
 await call(ERRORS, 'Неверные данные', 'В fields указано, какое поле не так.', 'PATCH', '/api/reviews/2', { status: 'live' });
 
-const ORDER = [FOR_SITE, MODERATION, SOURCES, PROJECT, ERRORS];
+const ORDER = [FOR_SITE, MODERATION, SOURCES, PROJECT, ADMIN, ERRORS];
 examples.sort((a, b) => ORDER.indexOf(a.section) - ORDER.indexOf(b.section));
 writeFileSync(new URL('../src/api/examples.json', import.meta.url), `${JSON.stringify(examples, null, 2)}\n`);
 console.log(`Сохранено примеров: ${examples.length} -> src/api/examples.json`);

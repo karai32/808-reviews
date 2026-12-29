@@ -79,4 +79,14 @@
 	</div>
 </form>
 
-<% if (project) { %><%- include('../partials/api-key') %><% } %>
+<% if (project) { %>
+	<%- include('../partials/api-key', { owner: project, action: `${base}/settings/api-key`, hint: 'Ключа пока нет. С ним сайт клиники забирает отзывы этого проекта' }) %>
+
+	<section class="panel">
+		<h2 class="panel__title">Удалить проект</h2>
+		<p class="panel__empty">Вместе с проектом удалятся его отзывы, вход клиники и API-ключ. Вернуть их нельзя</p>
+		<form class="panel__actions" method="post" action="<%= base %>/settings/delete" data-confirm="Удалить проект «<%= project.name %>» вместе со всеми отзывами? Вернуть его будет нельзя.">
+			<button type="submit" class="btn btn-pill btn-soft-danger">Удалить проект</button>
+		</form>
+	</section>
+<% } %>

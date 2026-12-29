@@ -2,7 +2,7 @@ import './setup.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { addProject } = await import('../src/logic/projects.js');
+const { saveProject } = await import('../src/logic/projects.js');
 const { findReviewById, getReviews, setReviewsStatus, takeSourceVersion, updateReview } = await import('../src/db/reviews.js');
 const { getDueSources, saveSource } = await import('../src/db/sources.js');
 const { saveSync } = await import('../src/db/syncs.js');
@@ -14,7 +14,7 @@ const { listReviews, cleanFilters } = await import('../src/logic/reviews.js');
 let number = 0;
 function newProject() {
   number += 1;
-  return addProject({ name: 'Клиника', url: 'https://example.com', login: `clinic${number}` }).id;
+  return saveProject(null, { name: 'Клиника', url: 'https://example.com', login: `clinic${number}` });
 }
 const item = (changes) => ({ externalId: '1', author: 'Анна', text: 'Хорошо', rating: 5, date: '2026-12-01 10:00:00', ...changes });
 const sync = (projectId, ...reviews) => saveSync({ projectId, source: 'yandex', error: null, total: reviews.length, reviews });

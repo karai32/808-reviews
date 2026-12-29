@@ -1,12 +1,4 @@
-import {
-  countByStatus,
-  countReviews,
-  findReviewById,
-  getReviews,
-  setReviewsStatus,
-  takeSourceVersion,
-  updateReview,
-} from '../db/reviews.js';
+import { countByStatus, countReviews, findReviewById, getReviews, updateReview } from '../db/reviews.js';
 import { sourceById } from '../sync/sources.js';
 import { paginate } from './lists.js';
 
@@ -86,5 +78,3 @@ export function saveReview(id, { author, text, rating }) {
   if (current.author === author && current.text === text && current.rating === rating && !current.source_changed) return;
   updateReview(id, { author, text, rating });
 }
-
-export { setReviewsStatus, takeSourceVersion };

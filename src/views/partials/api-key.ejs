@@ -14,20 +14,20 @@
 		</div>
 	<% } %>
 
-	<% if (project.key_start) { %>
+	<% if (owner.key_start) { %>
 		<div class="list-row">
 			<span class="icon-box icon-box-outline"><i class="feather-lock"></i></span>
 			<div class="list-row__main">
-				<h3 class="list-row__title"><%= project.key_start %>...</h3>
-				<div class="list-row__sub">создан <%= formatDateShort(project.key_created_at) %> · <%= project.key_used_at ? 'использован ' + formatDateShort(project.key_used_at) : 'ещё не использован' %></div>
+				<h3 class="list-row__title"><%= owner.key_start %>...</h3>
+				<div class="list-row__sub">создан <%= formatDateShort(owner.key_created_at) %> · <%= owner.key_used_at ? 'использован ' + formatDateShort(owner.key_used_at) : 'ещё не использован' %></div>
 			</div>
-			<form method="post" action="<%= base %>/settings/api-key" data-confirm="Выпустить новый ключ? Запросы со старым сразу перестанут работать.">
+			<form method="post" action="<%= action %>" data-confirm="Выпустить новый ключ? Запросы со старым сразу перестанут работать.">
 				<button type="submit" class="btn btn-pill btn-pill-sm btn-soft-danger">Выпустить новый</button>
 			</form>
 		</div>
 	<% } else { %>
-		<p class="panel__empty">Ключа пока нет</p>
-		<form class="api-key-form" method="post" action="<%= base %>/settings/api-key">
+		<p class="panel__empty"><%= hint %></p>
+		<form class="api-key-form" method="post" action="<%= action %>">
 			<button type="submit" class="btn btn-primary btn-pill">Создать ключ</button>
 		</form>
 	<% } %>

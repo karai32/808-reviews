@@ -1,14 +1,12 @@
-import { findReviewById } from '../db/reviews.js';
+import { findReviewById, setReviewsStatus, takeSourceVersion } from '../db/reviews.js';
 import {
   cleanFilters,
   cleanReview,
   isSort,
   listReviews,
   saveReview,
-  setReviewsStatus,
   statusById,
   STATUSES,
-  takeSourceVersion,
 } from '../logic/reviews.js';
 import { formatFullReview, formatReview, hasErrors, pageMeta, perPageOf, sendData, sendValidationErrors } from './json.js';
 

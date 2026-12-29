@@ -1,5 +1,3 @@
-import { deleteSource, saveSource } from '../db/sources.js';
-import { requestSync } from '../sync/queue.js';
 import { sourceById } from '../sync/sources.js';
 
 export function cleanSourceParams(sourceId, input) {
@@ -16,4 +14,19 @@ export function cleanSourceParams(sourceId, input) {
   return { params, errors };
 }
 
-export { deleteSource, requestSync, saveSource };
+// input: { yandex: { org: '...' }, ... }
+export function cleanSources(input) {
+  const sources = {};
+  const errors = {};
+  for (const [id, values] of Object.entries(input ?? {})) {
+    const source = sourceById(id);
+    if (!source) {
+      errors[`sources.${id}`] = `Площадки «${id}» нет`;
+      continue;
+    }
+    const result = cleanSourceParams(id, values ?? {});
+    sources[id] = result.params;
+    for (const [field, text] of Object.entries(result.errors)) errors[`sources.${id}.${field}`] = `${source.title}: ${text}`;
+  }
+  return { sources, errors };
+}

@@ -1,12 +1,6 @@
 $(function () {
 	'use strict';
 
-	$(document).on('click', '[data-submenu-toggle]', function () {
-		var open = !$(this).hasClass('open');
-		$(this).toggleClass('open', open).attr('aria-expanded', open);
-		$(this).next('ul').prop('hidden', !open);
-	});
-
 	$(document).on('click', '[data-mobile-open]', function () {
 		$('.app').addClass('menu-open');
 	});

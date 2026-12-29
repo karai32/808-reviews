@@ -1,6 +1,9 @@
 import { findProjectById } from '../db/projects.js';
-import { newApiKey } from '../logic/auth.js';
-import { cleanProjectForm, projectForm, projectsList, saveProjectForm } from '../logic/projects.js';
+import { getProjectSources } from '../db/sources.js';
+import { newProjectKey } from '../logic/auth.js';
+import { toList } from '../logic/lists.js';
+import { cleanProject, projectsList, removeProject, saveProject } from '../logic/projects.js';
+import { cleanSources } from '../logic/sources.js';
 import { SOURCES } from '../sync/sources.js';
 
 const NOTICES = {
@@ -9,6 +12,23 @@ const NOTICES = {
 };
 
 const EMPTY_FORM = { name: '', url: '', login: '', password: '', sources: {} };
+
+function projectForm(project) {
+  const sources = Object.fromEntries(getProjectSources(project.id).map((item) => [item.source, item.params]));
+  return { ...project, password: '', sources };
+}
+
+// В форме отмеченные площадки приходят списком sources, а их поля отдельно: «yandex.org».
+function readForm(body, current) {
+  const enabled = SOURCES.filter((source) => toList(body.sources).includes(source.id));
+  const input = Object.fromEntries(enabled.map((source) => [
+    source.id,
+    Object.fromEntries(source.fields.map((field) => [field.id, body[`${source.id}.${field.id}`]])),
+  ]));
+  const { project, errors } = cleanProject(body, current);
+  const { sources, errors: sourceErrors } = cleanSources(input);
+  return { project, sources, errors: Object.values({ ...errors, ...sourceErrors }) };
+}
 
 function showForm(reply, project, options) {
   if (options.errors?.length > 0) reply.code(400);
@@ -24,18 +44,19 @@ function showForm(reply, project, options) {
 
 // Список проектов и создание нового.
 export async function projectsPages(app) {
-  app.get('/projects', async (_request, reply) => reply.view('projects/list.ejs', {
+  app.get('/projects', async (request, reply) => reply.view('projects/list.ejs', {
     title: 'Проекты',
+    deleted: request.query.done === 'deleted',
     projects: projectsList(),
   }, { layout: 'layouts/app.ejs' }));
 
   app.get('/projects/new', async (_request, reply) => showForm(reply, null, { form: EMPTY_FORM }));
 
   app.post('/projects/new', async (request, reply) => {
-    const { form, errors } = cleanProjectForm(request.body || {}, null);
-    if (Object.keys(errors).length > 0) return showForm(reply, null, { form, errors: Object.values(errors) });
+    const { project, sources, errors } = readForm(request.body || {}, null);
+    if (errors.length > 0) return showForm(reply, null, { form: { ...project, sources }, errors });
 
-    const id = saveProjectForm(null, form);
+    const id = saveProject(null, project, sources);
     return reply.redirect(`/projects/${id}/settings?done=created`);
   });
 }
@@ -47,16 +68,21 @@ export async function projectSettingsPages(app) {
   });
 
   app.post('/settings', async (request, reply) => {
-    const { form, errors } = cleanProjectForm(request.body || {}, request.project);
-    if (Object.keys(errors).length > 0) return showForm(reply, request.project, { form, errors: Object.values(errors) });
+    const { project, sources, errors } = readForm(request.body || {}, request.project);
+    if (errors.length > 0) return showForm(reply, request.project, { form: { ...project, sources }, errors });
 
-    saveProjectForm(request.project, form);
+    saveProject(request.project, project, sources);
     return reply.redirect(`${request.base}/settings?done=saved`);
   });
 
   app.post('/settings/api-key', async (request, reply) => {
-    const newKey = newApiKey(request.project.id);
-    reply.locals.project = findProjectById(request.project.id);
-    return showForm(reply, request.project, { form: projectForm(request.project), newKey });
+    const newKey = newProjectKey(request.project.id);
+    const project = findProjectById(request.project.id);
+    return showForm(reply, project, { form: projectForm(project), project, newKey });
+  });
+
+  app.post('/settings/delete', async (request, reply) => {
+    removeProject(request.project);
+    return reply.redirect('/projects?done=deleted');
   });
 }

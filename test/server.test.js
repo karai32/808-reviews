@@ -5,8 +5,8 @@ import { after, before, test } from 'node:test';
 process.env.PORT = '3987';
 const BASE = 'http://127.0.0.1:3987';
 
-const { addProject } = await import('../src/logic/projects.js');
-const { newAdminPassword, newApiKey } = await import('../src/logic/auth.js');
+const { saveProject } = await import('../src/logic/projects.js');
+const { newAdminKey, newAdminPassword, newProjectKey } = await import('../src/logic/auth.js');
 const { getReviews } = await import('../src/db/reviews.js');
 const { saveSync } = await import('../src/db/syncs.js');
 
@@ -14,12 +14,13 @@ const clinics = {};
 let cookie = '';
 
 function addClinic(login) {
-  const { id, password } = addProject({ name: login, url: 'https://example.com', login });
+  const password = `${login}-password`;
+  const id = saveProject(null, { name: login, url: 'https://example.com', login, password });
   const reviews = ['1', '2', '3'].map((externalId) => ({
     externalId, author: `<b>${login}</b>`, text: `Отзыв ${externalId}`, rating: 5, date: `2026-12-0${externalId} 10:00:00`,
   }));
   saveSync({ projectId: id, source: 'yandex', error: null, total: 3, reviews });
-  clinics[login] = { id, password, key: newApiKey(id), ids: getReviews(id, {}, 'new', 10).map((review) => review.id) };
+  clinics[login] = { id, password, key: newProjectKey(id), ids: getReviews(id, {}, 'new', 10).map((review) => review.id) };
 }
 
 async function api(login, method, path, body) {
@@ -186,4 +187,64 @@ test('админ модерирует отзывы любого проекта, 
   assert.equal((await api('two', 'GET', `/reviews/${id}`)).data.status, 'published');
   assert.equal((await page(`/projects/${clinics.one.id}/reviews/${id}`)).status, 404);
   assert.equal((await page('/projects/999')).status, 404);
+});
+
+test('ключ админа управляет проектами через API', async () => {
+  newAdminPassword('boss');
+  clinics.admin = { key: newAdminKey() };
+  const admin = (method, path, body) => api('admin', method, path, body);
+
+  const form = { name: 'Из API', url: 'https://api.ru', login: 'from-api', password: 'api-password', sources: { yandex: { org: 'https://yandex.ru/maps/org/x/42/' } } };
+  const wrong = await admin('POST', '/projects', { ...form, login: 'one', password: '', sources: { avito: {}, '2gis': { branch: 'x' } } });
+  assert.equal(wrong.status, 400);
+  assert.deepEqual(Object.keys(wrong.error.fields).sort(), ['login', 'password', 'sources.2gis.branch', 'sources.avito']);
+
+  const { data: created } = await admin('POST', '/projects', form);
+  const path = `/projects/${created.id}`;
+  assert.deepEqual([created.login, created.apiKey], ['from-api', null]);
+  const listed = (await admin('GET', '/projects')).data.find((project) => project.id === created.id);
+  assert.deepEqual(listed.sources.map((source) => source.params), [{ org: '42' }]);
+
+  // Меняется только переданное, площадки остаются.
+  const { data: patched } = await admin('PATCH', path, { login: 'renamed' });
+  assert.deepEqual([patched.name, patched.login], ['Из API', 'renamed']);
+  assert.equal((await admin('GET', `${path}/sources`)).data.filter((source) => source.isConnected).length, 1);
+  await logInAs('renamed', 'api-password');
+
+  clinics.created = { key: (await admin('POST', `${path}/api-key`)).data.key };
+  assert.equal((await api('created', 'GET', '/project')).data.project.name, 'Из API');
+  assert.equal((await admin('DELETE', path)).data.id, created.id);
+  assert.equal((await admin('GET', path)).status, 404);
+  assert.equal((await api('created', 'GET', '/project')).status, 401);
+});
+
+test('внутри проекта ключ админа умеет то же, что ключ клиники', async () => {
+  const [id] = clinics.two.ids;
+  const base = `/projects/${clinics.two.id}`;
+  assert.equal((await api('admin', 'PATCH', `${base}/reviews/${id}`, { status: 'rejected' })).data.status, 'rejected');
+  assert.equal((await api('admin', 'GET', `${base}/reviews?status=all`)).data.length, 3);
+  assert.equal((await api('admin', 'GET', `/projects/${clinics.one.id}/reviews/${id}`)).status, 404);
+  assert.equal((await api('admin', 'GET', '/reviews')).status, 403);
+  assert.equal((await api('admin', 'GET', '/catalog')).status, 200);
+});
+
+test('ключ клиники к управлению проектами не подходит', async () => {
+  const own = `/projects/${clinics.one.id}`;
+  for (const [method, path] of [['GET', '/projects'], ['POST', '/projects'], ['GET', own], ['DELETE', own], ['POST', `${own}/api-key`], ['GET', `${own}/reviews`]]) {
+    assert.equal((await api('one', method, path)).status, 403, `${method} ${path}`);
+  }
+  const { data } = await api('one', 'PATCH', '/project', { name: 'Один', login: 'hacked', password: 'hacked-password' });
+  assert.deepEqual([data.name, data.login], ['Один', undefined]);
+  await logInAs('one', clinics.one.password);
+});
+
+test('админ выпускает свой ключ и удаляет проект в админке', async () => {
+  await logInAs('boss', newAdminPassword('boss'));
+  clinics.admin.key = (await (await page('/settings/api-key', {})).text()).match(/808rv_[\w-]{20,}/)[0];
+  assert.equal((await api('admin', 'GET', '/projects')).status, 200);
+
+  const base = `/projects/${clinics.two.id}`;
+  assert.equal((await page(`${base}/settings/delete`, {})).headers.get('location'), '/projects?done=deleted');
+  assert.equal((await page(base)).status, 404);
+  assert.equal((await api('two', 'GET', '/reviews')).status, 401);
 });

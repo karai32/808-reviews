@@ -1,4 +1,4 @@
-import { findNextDraft, findReviewById } from '../db/reviews.js';
+import { findNextDraft, findReviewById, setReviewsStatus, takeSourceVersion } from '../db/reviews.js';
 import { listUrl, toList } from '../logic/lists.js';
 import {
   cleanFilters,
@@ -8,11 +8,9 @@ import {
   RATING_CHOICES,
   RATINGS,
   saveReview,
-  setReviewsStatus,
   SORTS,
   statusById,
   STATUSES,
-  takeSourceVersion,
 } from '../logic/reviews.js';
 import { SOURCES } from '../sync/sources.js';
 

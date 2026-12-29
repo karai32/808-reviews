@@ -1,25 +1,22 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MEDIA_DIR } from '../config.js';
+import { findAdmin } from '../db/admin.js';
 import { db } from '../db/database.js';
 import { createProject, deleteProject, findProjectByLogin, getProjects, setProjectLogo, updateProject } from '../db/projects.js';
 import { countByStatus, getReviews, getSourceStats } from '../db/reviews.js';
-import { findAdmin } from '../db/sessions.js';
 import { deleteSource, getProjectSources, saveSource } from '../db/sources.js';
 import { findLastSync, findLastTotal, getSyncs } from '../db/syncs.js';
 import { isSyncing } from '../sync/queue.js';
 import { SOURCES } from '../sync/sources.js';
-import { isLogin, LOGIN_ERROR, newPassword, setPassword } from './auth.js';
-import { toList } from './lists.js';
-import { cleanSourceParams } from './sources.js';
+import { isLogin, LOGIN_ERROR, setPassword } from './auth.js';
 
-// current: проект до изменений, у нового его нет.
+const MIN_PASSWORD = 8;
+
+// current: проект до изменений, у нового его нет. Поля, которых нет в input, берутся из него. Пустой пароль: оставить прежний.
 export function cleanProject(input, current) {
-  const project = {
-    name: String(input.name || '').trim(),
-    url: String(input.url || '').trim(),
-    login: String(input.login || '').trim(),
-  };
+  const read = (field) => String(input[field] ?? current?.[field] ?? '').trim();
+  const project = { name: read('name'), url: read('url'), login: read('login'), password: String(input.password ?? '').trim() };
 
   const errors = {};
   if (!project.name) errors.name = 'Укажите название проекта';
@@ -28,47 +25,24 @@ export function cleanProject(input, current) {
     if (!isLogin(project.login)) errors.login = LOGIN_ERROR;
     else if (findProjectByLogin(project.login) || findAdmin()?.login === project.login) errors.login = `Логин «${project.login}» уже занят`;
   }
+  if (!project.password && !current) errors.password = 'Задайте пароль';
+  if (project.password && project.password.length < MIN_PASSWORD) errors.password = `Пароль: не короче ${MIN_PASSWORD} символов`;
   return { project, errors };
 }
 
-const MIN_PASSWORD = 8;
-
-// Форма проекта целиком: данные, вход и площадки. Поля площадки приходят как «yandex.org».
-export function cleanProjectForm(input, current) {
-  const { project, errors } = cleanProject(input, current);
-  const password = String(input.password || '').trim();
-  if (!password && !current) errors.password = 'Задайте пароль';
-  if (password && password.length < MIN_PASSWORD) errors.password = `Пароль: не короче ${MIN_PASSWORD} символов`;
-
-  const enabled = toList(input.sources);
-  const sources = {};
-  for (const source of SOURCES) {
-    if (!enabled.includes(source.id)) continue;
-    const values = Object.fromEntries(source.fields.map((field) => [field.id, input[`${source.id}.${field.id}`]]));
-    const result = cleanSourceParams(source.id, values);
-    sources[source.id] = result.params;
-    for (const [field, text] of Object.entries(result.errors)) errors[`${source.id}.${field}`] = `${source.title}: ${text}`;
-  }
-  return { form: { ...project, password, sources }, errors };
-}
-
-export function saveProjectForm(current, { name, url, login, password, sources }) {
+// sources: полный список площадок проекта, остальные отключаются. Без него площадки не меняются.
+export function saveProject(current, project, sources) {
   return db.transaction(() => {
-    const id = current ? current.id : createProject({ name, url, login, passwordHash: null });
-    if (current) updateProject(id, { name, url, login });
-    if (password) setPassword(id, password);
+    const id = current ? current.id : createProject(project);
+    if (current) updateProject(id, project);
+    if (project.password) setPassword(id, project.password);
 
-    for (const source of SOURCES) {
+    for (const source of sources ? SOURCES : []) {
       if (sources[source.id]) saveSource(id, source.id, sources[source.id]);
       else deleteSource(id, source.id);
     }
     return id;
   })();
-}
-
-export function projectForm(project) {
-  const sources = Object.fromEntries(getProjectSources(project.id).map((item) => [item.source, item.params]));
-  return { name: project.name, url: project.url, login: project.login, password: '', sources };
 }
 
 export function projectsList() {
@@ -77,11 +51,6 @@ export function projectsList() {
     counts: countByStatus(project.id),
     sources: projectSources(project.id).filter((source) => source.isConnected),
   }));
-}
-
-export function addProject({ name, url, login }) {
-  const id = createProject({ name, url, login, passwordHash: null });
-  return { id, password: newPassword(id) };
 }
 
 export function removeProject(project) {

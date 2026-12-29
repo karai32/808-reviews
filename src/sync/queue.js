@@ -34,7 +34,7 @@ export function requestSync(projectId) {
   work();
 }
 
-export async function syncSource(projectId, source) {
+async function syncSource(projectId, source) {
   const settings = findSource(projectId, source);
   const definition = sourceById(source);
   if (!settings || !definition) return;

@@ -6,6 +6,8 @@
 	<a href="/projects/new" class="btn btn-primary btn-pill"><i class="feather-plus"></i> Добавить проект</a>
 </div>
 
+<% if (deleted) { %><div class="alert alert-success" role="alert">Проект удалён</div><% } %>
+
 <section class="panel">
 	<% if (projects.length === 0) { %><p class="text-muted-2 mb-0">Проектов пока нет</p><% } %>
 	<% for (const { project, counts, sources } of projects) { %>

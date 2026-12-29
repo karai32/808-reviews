@@ -2,8 +2,6 @@ import { isEdited } from '../db/reviews.js';
 import { isoDate } from '../logic/format.js';
 import { sourceTitle } from '../sync/sources.js';
 
-export { isoDate };
-
 export function sendData(reply, data, meta) {
   const body = { ok: true, data };
   if (meta) body.meta = meta;
@@ -36,14 +34,23 @@ export function pageMeta({ page, perPage, total, pagesCount }) {
   return { page, perPage, total, pagesCount };
 }
 
-export function formatProject(project) {
-  return {
+// Логин и ключ клиники видит только админ.
+export function formatProject(project, isAdmin) {
+  const result = {
     id: project.id,
     name: project.name,
     url: project.url,
     logoUrl: project.logo ? `/api/media/${project.logo}` : null,
     createdAt: isoDate(project.created_at),
   };
+  if (!isAdmin) return result;
+
+  const apiKey = project.key_start && {
+    start: project.key_start,
+    createdAt: isoDate(project.key_created_at),
+    usedAt: isoDate(project.key_used_at),
+  };
+  return { ...result, login: project.login, apiKey };
 }
 
 export function formatReview(review) {

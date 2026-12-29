@@ -16,10 +16,8 @@ export function findProjectByKey(keyHash) {
   return db.prepare('SELECT * FROM projects WHERE key_hash = ?').get(keyHash);
 }
 
-export function createProject({ name, url, login, passwordHash }) {
-  const result = db.prepare('INSERT INTO projects (name, url, login, password_hash) VALUES (?, ?, ?, ?)')
-    .run(name, url, login, passwordHash);
-  return result.lastInsertRowid;
+export function createProject({ name, url, login }) {
+  return db.prepare('INSERT INTO projects (name, url, login) VALUES (?, ?, ?)').run(name, url, login).lastInsertRowid;
 }
 
 export function updateProject(id, { name, url, login }) {
