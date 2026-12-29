@@ -185,3 +185,7 @@
 	border-radius: 10px;
 	font-size: 14px;
 }
+
+.api-param + .api-param {
+	margin-top: 10px;
+}

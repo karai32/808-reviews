@@ -1,16 +1,74 @@
 [
   {
-    "title": "Отзывы на сайт",
-    "key": "Ключ клиники",
-    "text": "Сайт забирает опубликованные отзывы и хранит их у себя. Запрашивайте страницы по очереди, пока page не дойдёт до meta.pagesCount. Отзыв, которого больше нет в списке, снят с публикации: уберите его и с сайта. Запросы делайте с сервера сайта, а не из браузера: этот же ключ позволяет менять отзывы.",
+    "title": "Отзывы на сайт (ключ клиники)",
     "examples": [
       {
-        "title": "Опубликованные отзывы",
-        "note": "Без параметра status приходят только опубликованные. Постоянный ключ отзыва: id или пара source + externalId.",
+        "endpoint": "GET /api/reviews",
+        "text": "Возвращает опубликованные отзывы.",
+        "params": {
+          "query": [
+            {
+              "name": "sources",
+              "type": "string",
+              "note": "",
+              "text": "Площадки через запятую",
+              "values": [
+                "yandex",
+                "2gis",
+                "sberzdorovie",
+                "prodoctorov"
+              ],
+              "byDefault": ""
+            },
+            {
+              "name": "ratings",
+              "type": "string",
+              "note": "",
+              "text": "Оценки через запятую, дробные округляются",
+              "values": [
+                "5",
+                "4",
+                "3",
+                "2",
+                "1"
+              ],
+              "byDefault": ""
+            },
+            {
+              "name": "sort",
+              "type": "string",
+              "note": "",
+              "text": "Сортировка",
+              "values": [
+                "new",
+                "old",
+                "rating-desc",
+                "rating-asc",
+                "published"
+              ],
+              "byDefault": "new"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "note": "",
+              "text": "Номер страницы, от 1 до meta.pagesCount",
+              "values": [],
+              "byDefault": "1"
+            },
+            {
+              "name": "perPage",
+              "type": "integer",
+              "note": "",
+              "text": "Записей на странице, от 1 до 100",
+              "values": [],
+              "byDefault": "10"
+            }
+          ]
+        },
         "request": [
           "GET /api/reviews?perPage=100&page=1"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -27,9 +85,9 @@
           "      \"date\": \"2026-12-21T14:05:10Z\",",
           "      \"isEdited\": false,",
           "      \"sourceChanged\": false,",
-          "      \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "      \"updatedAt\": \"2026-12-29T18:11:35Z\",",
-          "      \"publishedAt\": \"2026-12-29T18:11:35Z\"",
+          "      \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "      \"updatedAt\": \"2026-12-29T18:24:58Z\",",
+          "      \"publishedAt\": \"2026-12-29T18:24:58Z\"",
           "    }",
           "  ],",
           "  \"meta\": {",
@@ -49,17 +107,15 @@
     ]
   },
   {
-    "title": "Управление отзывами клиники",
-    "key": "Ключ клиники",
-    "text": "Для модерации отзывов одной клиники из внешней админки. Новый отзыв приходит черновиком (draft), на сайт попадает после публикации (published), ненужный отклоняется (rejected).",
+    "title": "Управление отзывами клиники (ключ клиники)",
     "examples": [
       {
-        "title": "Сводка по клинике",
-        "note": "Число отзывов по статусам, площадки, 5 последних черновиков и сборов.",
+        "endpoint": "GET /api/project",
+        "text": "Возвращает данные клиники, число отзывов по статусам, площадки, 5 последних черновиков и 5 последних сборов.",
+        "params": {},
         "request": [
           "GET /api/project"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -69,7 +125,7 @@
           "      \"name\": \"Клиника\",",
           "      \"url\": \"https://example.com\",",
           "      \"logoUrl\": null,",
-          "      \"createdAt\": \"2026-12-29T18:11:35Z\"",
+          "      \"createdAt\": \"2026-12-29T18:24:58Z\"",
           "    },",
           "    \"counts\": {",
           "      \"draft\": 2,",
@@ -96,7 +152,7 @@
           "          \"id\": 1,",
           "          \"source\": \"yandex\",",
           "          \"sourceTitle\": \"Яндекс Карты\",",
-          "          \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "          \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "          \"error\": null,",
           "          \"total\": 2,",
           "          \"newCount\": 2",
@@ -116,8 +172,8 @@
           "        \"date\": \"2026-12-21T14:05:10Z\",",
           "        \"isEdited\": false,",
           "        \"sourceChanged\": false,",
-          "        \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "        \"updatedAt\": \"2026-12-29T18:11:35Z\",",
+          "        \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "        \"updatedAt\": \"2026-12-29T18:24:58Z\",",
           "        \"publishedAt\": null",
           "      }",
           "    ],",
@@ -126,7 +182,7 @@
           "        \"id\": 1,",
           "        \"source\": \"yandex\",",
           "        \"sourceTitle\": \"Яндекс Карты\",",
-          "        \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "        \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "        \"error\": null,",
           "        \"total\": 2,",
           "        \"newCount\": 2",
@@ -137,12 +193,103 @@
         ]
       },
       {
-        "title": "Список отзывов",
-        "note": "status: draft, published, rejected или all. Фильтры: sources=yandex,2gis, ratings=1,2, q (поиск по автору и тексту), changed=yes (изменились на площадке после модерации). Порядок: sort=new, old, rating-desc, rating-asc или published. В meta.counts число отзывов по статусам.",
+        "endpoint": "GET /api/reviews",
+        "text": "Возвращает список отзывов с фильтрами. Число отзывов по статусам: meta.counts.",
+        "params": {
+          "query": [
+            {
+              "name": "status",
+              "type": "string",
+              "note": "",
+              "text": "Статус отзывов",
+              "values": [
+                "draft",
+                "published",
+                "rejected",
+                "all"
+              ],
+              "byDefault": "published"
+            },
+            {
+              "name": "sources",
+              "type": "string",
+              "note": "",
+              "text": "Площадки через запятую",
+              "values": [
+                "yandex",
+                "2gis",
+                "sberzdorovie",
+                "prodoctorov"
+              ],
+              "byDefault": ""
+            },
+            {
+              "name": "ratings",
+              "type": "string",
+              "note": "",
+              "text": "Оценки через запятую, дробные округляются",
+              "values": [
+                "5",
+                "4",
+                "3",
+                "2",
+                "1"
+              ],
+              "byDefault": ""
+            },
+            {
+              "name": "sort",
+              "type": "string",
+              "note": "",
+              "text": "Сортировка",
+              "values": [
+                "new",
+                "old",
+                "rating-desc",
+                "rating-asc",
+                "published"
+              ],
+              "byDefault": "new"
+            },
+            {
+              "name": "q",
+              "type": "string",
+              "note": "",
+              "text": "Поиск по автору и тексту",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "changed",
+              "type": "string",
+              "note": "",
+              "text": "Только отзывы, которые изменились на площадке после модерации",
+              "values": [
+                "yes"
+              ],
+              "byDefault": ""
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "note": "",
+              "text": "Номер страницы, от 1 до meta.pagesCount",
+              "values": [],
+              "byDefault": "1"
+            },
+            {
+              "name": "perPage",
+              "type": "integer",
+              "note": "",
+              "text": "Записей на странице, от 1 до 100",
+              "values": [],
+              "byDefault": "10"
+            }
+          ]
+        },
         "request": [
           "GET /api/reviews?status=draft&sort=new"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -159,8 +306,8 @@
           "      \"date\": \"2026-12-21T14:05:10Z\",",
           "      \"isEdited\": false,",
           "      \"sourceChanged\": false,",
-          "      \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "      \"updatedAt\": \"2026-12-29T18:11:35Z\",",
+          "      \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "      \"updatedAt\": \"2026-12-29T18:24:58Z\",",
           "      \"publishedAt\": null",
           "    }",
           "  ],",
@@ -179,12 +326,23 @@
         ]
       },
       {
-        "title": "Один отзыв",
-        "note": "author, text, rating: версия для сайта. original: как отзыв сейчас выглядит на площадке.",
+        "endpoint": "GET /api/reviews/:id",
+        "text": "Возвращает отзыв и его версию с площадки: original.",
+        "params": {
+          "path": [
+            {
+              "name": "id",
+              "type": "integer",
+              "note": "",
+              "text": "ID отзыва",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "GET /api/reviews/2"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -200,8 +358,8 @@
           "    \"date\": \"2026-12-21T14:05:10Z\",",
           "    \"isEdited\": false,",
           "    \"sourceChanged\": false,",
-          "    \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "    \"updatedAt\": \"2026-12-29T18:11:35Z\",",
+          "    \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "    \"updatedAt\": \"2026-12-29T18:24:58Z\",",
           "    \"publishedAt\": null,",
           "    \"original\": {",
           "      \"author\": \"Игорь\",",
@@ -213,8 +371,68 @@
         ]
       },
       {
-        "title": "Исправить и опубликовать",
-        "note": "Можно передать только то, что меняется: author, text, rating (от 1 до 5 с шагом 0.5 или null), status. Исходная версия остаётся в original.",
+        "endpoint": "PATCH /api/reviews/:id",
+        "text": "Изменяет отзыв. Непереданные поля не меняются: чтобы исправить отзыв без публикации, не передавайте status.",
+        "params": {
+          "path": [
+            {
+              "name": "id",
+              "type": "integer",
+              "note": "",
+              "text": "ID отзыва",
+              "values": [],
+              "byDefault": ""
+            }
+          ],
+          "body": [
+            {
+              "name": "status",
+              "type": "string",
+              "note": "",
+              "text": "Новый статус",
+              "values": [
+                "draft",
+                "published",
+                "rejected"
+              ],
+              "byDefault": ""
+            },
+            {
+              "name": "author",
+              "type": "string",
+              "note": "",
+              "text": "Имя автора, до 200 символов",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "note": "",
+              "text": "Текст отзыва, до 20000 символов",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "rating",
+              "type": "number | null",
+              "note": "",
+              "text": "Оценка, null: без оценки",
+              "values": [
+                "1",
+                "1.5",
+                "2",
+                "2.5",
+                "3",
+                "3.5",
+                "4",
+                "4.5",
+                "5"
+              ],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "PATCH /api/reviews/2",
           "{",
@@ -223,7 +441,6 @@
           "  \"status\": \"published\"",
           "}"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -239,9 +456,9 @@
           "    \"date\": \"2026-12-21T14:05:10Z\",",
           "    \"isEdited\": true,",
           "    \"sourceChanged\": false,",
-          "    \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "    \"updatedAt\": \"2026-12-29T18:11:35Z\",",
-          "    \"publishedAt\": \"2026-12-29T18:11:35Z\",",
+          "    \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "    \"updatedAt\": \"2026-12-29T18:24:58Z\",",
+          "    \"publishedAt\": \"2026-12-29T18:24:58Z\",",
           "    \"original\": {",
           "      \"author\": \"Игорь\",",
           "      \"text\": \"Долго ждал , но врач помог\",",
@@ -252,8 +469,32 @@
         ]
       },
       {
-        "title": "Сменить статус нескольких отзывов",
-        "note": "До 500 ID за раз. changedCount: у скольких статус действительно изменился.",
+        "endpoint": "POST /api/reviews/status",
+        "text": "Меняет статус нескольких отзывов. Возвращает число изменённых: changedCount.",
+        "params": {
+          "body": [
+            {
+              "name": "ids",
+              "type": "integer[]",
+              "note": "обязательный",
+              "text": "ID отзывов, от 1 до 500 штук",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "note": "обязательный",
+              "text": "Новый статус",
+              "values": [
+                "draft",
+                "published",
+                "rejected"
+              ],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "POST /api/reviews/status",
           "{",
@@ -264,7 +505,6 @@
           "  \"status\": \"published\"",
           "}"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -275,12 +515,23 @@
         ]
       },
       {
-        "title": "Вернуть версию с площадки",
-        "note": "Автор, текст и оценка берутся из original. Статус не меняется.",
+        "endpoint": "POST /api/reviews/:id/original",
+        "text": "Заменяет автора, текст и оценку версией с площадки. Статус не меняется.",
+        "params": {
+          "path": [
+            {
+              "name": "id",
+              "type": "integer",
+              "note": "",
+              "text": "ID отзыва",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "POST /api/reviews/2/original"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -296,9 +547,9 @@
           "    \"date\": \"2026-12-21T14:05:10Z\",",
           "    \"isEdited\": false,",
           "    \"sourceChanged\": false,",
-          "    \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "    \"updatedAt\": \"2026-12-29T18:11:35Z\",",
-          "    \"publishedAt\": \"2026-12-29T18:11:35Z\",",
+          "    \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "    \"updatedAt\": \"2026-12-29T18:24:58Z\",",
+          "    \"publishedAt\": \"2026-12-29T18:24:58Z\",",
           "    \"original\": {",
           "      \"author\": \"Игорь\",",
           "      \"text\": \"Долго ждал , но врач помог\",",
@@ -309,12 +560,12 @@
         ]
       },
       {
-        "title": "Собрать отзывы сейчас",
-        "note": "Сбор идёт в фоне. Когда он закончится, isSyncing в сводке станет false. Если сбор уже идёт, ответ 409.",
+        "endpoint": "POST /api/syncs",
+        "text": "Запускает сбор отзывов в фоне. Сбор закончен, когда isSyncing в GET /api/project станет false. Если сбор уже идёт, возвращает 409.",
+        "params": {},
         "request": [
           "POST /api/syncs"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -325,12 +576,31 @@
         ]
       },
       {
-        "title": "Журнал сборов",
-        "note": "Новые сверху. error: почему сбор не удался, или null. newCount: сколько отзывов добавлено.",
+        "endpoint": "GET /api/syncs",
+        "text": "Возвращает журнал сборов, новые первыми. error: текст ошибки или null.",
+        "params": {
+          "query": [
+            {
+              "name": "page",
+              "type": "integer",
+              "note": "",
+              "text": "Номер страницы, от 1 до meta.pagesCount",
+              "values": [],
+              "byDefault": "1"
+            },
+            {
+              "name": "perPage",
+              "type": "integer",
+              "note": "",
+              "text": "Записей на странице, от 1 до 100",
+              "values": [],
+              "byDefault": "10"
+            }
+          ]
+        },
         "request": [
           "GET /api/syncs"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -339,7 +609,7 @@
           "      \"id\": 1,",
           "      \"source\": \"yandex\",",
           "      \"sourceTitle\": \"Яндекс Карты\",",
-          "      \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "      \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "      \"error\": null,",
           "      \"total\": 2,",
           "      \"newCount\": 2",
@@ -355,12 +625,12 @@
         ]
       },
       {
-        "title": "Площадки клиники",
-        "note": "isConnected: идёт ли сбор. sourceTotal: сколько отзывов заявляет сама площадка. Подключает площадки админ.",
+        "endpoint": "GET /api/sources",
+        "text": "Возвращает все площадки. isConnected: подключена ли площадка, sourceTotal: число отзывов по данным самой площадки.",
+        "params": {},
         "request": [
           "GET /api/sources"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -383,7 +653,7 @@
           "        \"id\": 1,",
           "        \"source\": \"yandex\",",
           "        \"sourceTitle\": \"Яндекс Карты\",",
-          "        \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "        \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "        \"error\": null,",
           "        \"total\": 2,",
           "        \"newCount\": 2",
@@ -394,13 +664,29 @@
         ]
       },
       {
-        "title": "Загрузить аватарку",
-        "note": "PNG, JPEG или WebP до 2 МБ. Сам файл отдаётся по logoUrl с тем же ключом.",
+        "endpoint": "POST /api/project/logo",
+        "text": "Загружает аватарку клиники. Файл доступен по logoUrl с тем же ключом.",
+        "params": {
+          "body": [
+            {
+              "name": "logo",
+              "type": "file",
+              "note": "обязательный",
+              "text": "Картинка до 2 МБ, multipart/form-data",
+              "values": [
+                "PNG",
+                "JPEG",
+                "WebP"
+              ],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "POST /api/project/logo",
-          "multipart/form-data, поле logo: файл картинки"
+          "Content-Type: multipart/form-data",
+          "logo=@logo.png"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -408,8 +694,8 @@
           "    \"id\": 1,",
           "    \"name\": \"Клиника\",",
           "    \"url\": \"https://example.com\",",
-          "    \"logoUrl\": \"/api/media/projects/1-1798567895650.png\",",
-          "    \"createdAt\": \"2026-12-29T18:11:35Z\"",
+          "    \"logoUrl\": \"/api/media/projects/1-1798568698891.png\",",
+          "    \"createdAt\": \"2026-12-29T18:24:58Z\"",
           "  }",
           "}"
         ]
@@ -417,17 +703,15 @@
     ]
   },
   {
-    "title": "Администрирование",
-    "key": "Ключ админа",
-    "text": "Клиники, их входы, ключи и площадки. Запросы из раздела «Управление отзывами клиники» тоже доступны, но с указанием проекта: вместо /api/reviews адрес /api/projects/1/reviews, вместо /api/project адрес /api/projects/1.",
+    "title": "Администрирование (ключ админа)",
     "examples": [
       {
-        "title": "Список клиник",
-        "note": "У каждой клиники число отзывов по статусам и подключённые площадки. apiKey: начало ключа и когда им пользовались, или null.",
+        "endpoint": "GET /api/projects",
+        "text": "Возвращает список клиник с числом отзывов и подключёнными площадками. apiKey: начало ключа и даты или null.",
+        "params": {},
         "request": [
           "GET /api/projects"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -436,13 +720,13 @@
           "      \"id\": 1,",
           "      \"name\": \"Клиника\",",
           "      \"url\": \"https://example.com\",",
-          "      \"logoUrl\": \"/api/media/projects/1-1798567895650.png\",",
-          "      \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "      \"logoUrl\": \"/api/media/projects/1-1798568698891.png\",",
+          "      \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "      \"login\": \"clinic\",",
           "      \"apiKey\": {",
-          "        \"start\": \"808rv_UIEE\",",
-          "        \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "        \"usedAt\": \"2026-12-29T18:11:35Z\"",
+          "        \"start\": \"808rv_w5m3\",",
+          "        \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "        \"usedAt\": \"2026-12-29T18:24:58Z\"",
           "      },",
           "      \"counts\": {",
           "        \"draft\": 0,",
@@ -468,7 +752,7 @@
           "            \"id\": 1,",
           "            \"source\": \"yandex\",",
           "            \"sourceTitle\": \"Яндекс Карты\",",
-          "            \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "            \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "            \"error\": null,",
           "            \"total\": 2,",
           "            \"newCount\": 2",
@@ -481,23 +765,71 @@
         ]
       },
       {
-        "title": "Добавить клинику",
-        "note": "login и password: вход клиники, пароль не короче 8 символов. Площадки можно подключить и позже.",
+        "endpoint": "POST /api/projects",
+        "text": "Создаёт клинику.",
+        "params": {
+          "body": [
+            {
+              "name": "name",
+              "type": "string",
+              "note": "обязательный",
+              "text": "Название",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "note": "обязательный",
+              "text": "Адрес сайта, начинается с http:// или https://",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "login",
+              "type": "string",
+              "note": "обязательный",
+              "text": "Логин клиники: латинские буквы, цифры, точка, дефис, подчёркивание",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "password",
+              "type": "string",
+              "note": "обязательный",
+              "text": "Пароль клиники, от 8 символов",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "sources",
+              "type": "object",
+              "note": "",
+              "text": "Площадки: ключ - площадка, значение - её поля из PUT /api/projects/:projectId/sources/:source",
+              "values": [
+                "yandex",
+                "2gis",
+                "sberzdorovie",
+                "prodoctorov"
+              ],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "POST /api/projects",
           "{",
           "  \"name\": \"Новая клиника\",",
           "  \"url\": \"https://example.org\",",
           "  \"login\": \"new-clinic\",",
-          "  \"password\": \"пароль-клиники\",",
+          "  \"password\": \"clinic-password\",",
           "  \"sources\": {",
           "    \"2gis\": {",
-          "      \"branch\": \"https://2gis.ru/moscow/firm/70000001099692142\"",
+          "      \"branch\": \"70000001099692142\"",
           "    }",
           "  }",
           "}"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -506,7 +838,7 @@
           "    \"name\": \"Новая клиника\",",
           "    \"url\": \"https://example.org\",",
           "    \"logoUrl\": null,",
-          "    \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "    \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "    \"login\": \"new-clinic\",",
           "    \"apiKey\": null",
           "  }",
@@ -514,15 +846,60 @@
         ]
       },
       {
-        "title": "Изменить клинику",
-        "note": "Можно передать только то, что меняется: name, url, login, password. После смены пароля клинике нужно войти заново.",
+        "endpoint": "PATCH /api/projects/:projectId",
+        "text": "Изменяет клинику. Непереданные поля не меняются. Смена пароля завершает сессии клиники.",
+        "params": {
+          "path": [
+            {
+              "name": "projectId",
+              "type": "integer",
+              "note": "",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            }
+          ],
+          "body": [
+            {
+              "name": "name",
+              "type": "string",
+              "note": "",
+              "text": "Название",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "note": "",
+              "text": "Адрес сайта, начинается с http:// или https://",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "login",
+              "type": "string",
+              "note": "",
+              "text": "Логин клиники: латинские буквы, цифры, точка, дефис, подчёркивание",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "password",
+              "type": "string",
+              "note": "",
+              "text": "Пароль клиники, от 8 символов",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "PATCH /api/projects/2",
           "{",
           "  \"login\": \"clinic-2\"",
           "}"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -531,7 +908,7 @@
           "    \"name\": \"Новая клиника\",",
           "    \"url\": \"https://example.org\",",
           "    \"logoUrl\": null,",
-          "    \"createdAt\": \"2026-12-29T18:11:35Z\",",
+          "    \"createdAt\": \"2026-12-29T18:24:58Z\",",
           "    \"login\": \"clinic-2\",",
           "    \"apiKey\": null",
           "  }",
@@ -539,12 +916,23 @@
         ]
       },
       {
-        "title": "Выпустить ключ клиники",
-        "note": "Ключ показывается один раз, прежний сразу перестаёт работать.",
+        "endpoint": "POST /api/projects/:projectId/api-key",
+        "text": "Выпускает новый ключ клиники и отзывает прежний. Ключ возвращается один раз.",
+        "params": {
+          "path": [
+            {
+              "name": "projectId",
+              "type": "integer",
+              "note": "",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
         "request": [
           "POST /api/projects/2/api-key"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -555,12 +943,241 @@
         ]
       },
       {
-        "title": "Какие бывают площадки",
-        "note": "id площадки и поля, которые нужны для подключения. Здесь же статусы и сортировки отзывов. Доступно с любым ключом.",
+        "endpoint": "PUT /api/projects/:projectId/sources/:source",
+        "text": "Подключает площадку или меняет её поля. Сбор начинается в течение минуты.",
+        "params": {
+          "path": [
+            {
+              "name": "projectId",
+              "type": "integer",
+              "note": "",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "note": "",
+              "text": "Площадка",
+              "values": [
+                "yandex",
+                "2gis",
+                "sberzdorovie",
+                "prodoctorov"
+              ],
+              "byDefault": ""
+            }
+          ],
+          "body": [
+            {
+              "name": "org",
+              "type": "string",
+              "note": "обязательный для yandex",
+              "text": "Ссылка или ID организации",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "branch",
+              "type": "string",
+              "note": "обязательный для 2gis",
+              "text": "Ссылка или ID филиала",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "clinic",
+              "type": "string",
+              "note": "обязательный для sberzdorovie",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "lpu",
+              "type": "string",
+              "note": "обязательный для prodoctorov",
+              "text": "Ссылка или ID клиники",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "address",
+              "type": "string",
+              "note": "обязательный для prodoctorov",
+              "text": "Адрес филиала",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
+        "request": [
+          "PUT /api/projects/2/sources/yandex",
+          "{",
+          "  \"org\": \"https://yandex.ru/maps/org/klinika/125763787782\"",
+          "}"
+        ],
+        "response": [
+          "{",
+          "  \"ok\": true,",
+          "  \"data\": {",
+          "    \"id\": \"yandex\",",
+          "    \"title\": \"Яндекс Карты\",",
+          "    \"isConnected\": true,",
+          "    \"params\": {",
+          "      \"org\": \"125763787782\"",
+          "    },",
+          "    \"rating\": null,",
+          "    \"reviewsCount\": 0,",
+          "    \"draftCount\": 0,",
+          "    \"publishedCount\": 0,",
+          "    \"rejectedCount\": 0,",
+          "    \"sourceTotal\": null,",
+          "    \"lastReviewAt\": null,",
+          "    \"lastSync\": null",
+          "  }",
+          "}"
+        ]
+      },
+      {
+        "endpoint": "DELETE /api/projects/:projectId/sources/:source",
+        "text": "Отключает площадку. Собранные отзывы остаются.",
+        "params": {
+          "path": [
+            {
+              "name": "projectId",
+              "type": "integer",
+              "note": "",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "note": "",
+              "text": "Площадка",
+              "values": [
+                "yandex",
+                "2gis",
+                "sberzdorovie",
+                "prodoctorov"
+              ],
+              "byDefault": ""
+            }
+          ]
+        },
+        "request": [
+          "DELETE /api/projects/2/sources/yandex"
+        ],
+        "response": [
+          "{",
+          "  \"ok\": true,",
+          "  \"data\": {",
+          "    \"id\": \"yandex\",",
+          "    \"title\": \"Яндекс Карты\",",
+          "    \"isConnected\": false,",
+          "    \"params\": {},",
+          "    \"rating\": null,",
+          "    \"reviewsCount\": 0,",
+          "    \"draftCount\": 0,",
+          "    \"publishedCount\": 0,",
+          "    \"rejectedCount\": 0,",
+          "    \"sourceTotal\": null,",
+          "    \"lastReviewAt\": null,",
+          "    \"lastSync\": null",
+          "  }",
+          "}"
+        ]
+      },
+      {
+        "endpoint": "GET /api/projects/:projectId/reviews",
+        "text": "Возвращает отзывы указанной клиники. Так же доступны все запросы раздела 2: /api/reviews заменяется на /api/projects/:projectId/reviews, /api/project на /api/projects/:projectId.",
+        "params": {
+          "path": [
+            {
+              "name": "projectId",
+              "type": "integer",
+              "note": "",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
+        "request": [
+          "GET /api/projects/1/reviews?status=published"
+        ],
+        "response": [
+          "{",
+          "  \"ok\": true,",
+          "  \"data\": [",
+          "    {",
+          "      \"id\": 2,",
+          "      \"source\": \"yandex\",",
+          "      \"sourceTitle\": \"Яндекс Карты\",",
+          "      \"externalId\": \"ya-102\",",
+          "      \"status\": \"published\",",
+          "      \"author\": \"Игорь\",",
+          "      \"text\": \"Долго ждал , но врач помог\",",
+          "      \"rating\": 4,",
+          "      \"date\": \"2026-12-21T14:05:10Z\",",
+          "      \"isEdited\": false,",
+          "      \"sourceChanged\": false,",
+          "      \"createdAt\": \"2026-12-29T18:24:58Z\",",
+          "      \"updatedAt\": \"2026-12-29T18:24:58Z\",",
+          "      \"publishedAt\": \"2026-12-29T18:24:58Z\"",
+          "    }",
+          "  ],",
+          "  \"meta\": {",
+          "    \"page\": 1,",
+          "    \"perPage\": 10,",
+          "    \"total\": 2,",
+          "    \"pagesCount\": 1,",
+          "    \"counts\": {",
+          "      \"draft\": 0,",
+          "      \"published\": 2,",
+          "      \"rejected\": 0",
+          "    }",
+          "  }",
+          "}"
+        ]
+      },
+      {
+        "endpoint": "DELETE /api/projects/:projectId",
+        "text": "Удаляет клинику, её отзывы, вход и ключ без возможности восстановления.",
+        "params": {
+          "path": [
+            {
+              "name": "projectId",
+              "type": "integer",
+              "note": "",
+              "text": "ID клиники",
+              "values": [],
+              "byDefault": ""
+            }
+          ]
+        },
+        "request": [
+          "DELETE /api/projects/2"
+        ],
+        "response": [
+          "{",
+          "  \"ok\": true,",
+          "  \"data\": {",
+          "    \"id\": 2",
+          "  }",
+          "}"
+        ]
+      },
+      {
+        "endpoint": "GET /api/catalog",
+        "text": "Возвращает справочники: статусы, сортировки, площадки и их поля. Доступен с любым ключом.",
+        "params": {},
         "request": [
           "GET /api/catalog"
         ],
-        "status": 200,
         "response": [
           "{",
           "  \"ok\": true,",
@@ -591,123 +1208,6 @@
           "        ]",
           "      }",
           "    ]",
-          "  }",
-          "}"
-        ]
-      },
-      {
-        "title": "Подключить или изменить площадку",
-        "note": "Вместо ID карточки можно передать ссылку на неё. Отзывы соберутся в течение минуты.",
-        "request": [
-          "PUT /api/projects/2/sources/yandex",
-          "{",
-          "  \"org\": \"https://yandex.ru/maps/org/klinika/125763787782\"",
-          "}"
-        ],
-        "status": 200,
-        "response": [
-          "{",
-          "  \"ok\": true,",
-          "  \"data\": {",
-          "    \"id\": \"yandex\",",
-          "    \"title\": \"Яндекс Карты\",",
-          "    \"isConnected\": true,",
-          "    \"params\": {",
-          "      \"org\": \"125763787782\"",
-          "    },",
-          "    \"rating\": null,",
-          "    \"reviewsCount\": 0,",
-          "    \"draftCount\": 0,",
-          "    \"publishedCount\": 0,",
-          "    \"rejectedCount\": 0,",
-          "    \"sourceTotal\": null,",
-          "    \"lastReviewAt\": null,",
-          "    \"lastSync\": null",
-          "  }",
-          "}"
-        ]
-      },
-      {
-        "title": "Отключить площадку",
-        "note": "Собранные отзывы остаются.",
-        "request": [
-          "DELETE /api/projects/2/sources/yandex"
-        ],
-        "status": 200,
-        "response": [
-          "{",
-          "  \"ok\": true,",
-          "  \"data\": {",
-          "    \"id\": \"yandex\",",
-          "    \"title\": \"Яндекс Карты\",",
-          "    \"isConnected\": false,",
-          "    \"params\": {},",
-          "    \"rating\": null,",
-          "    \"reviewsCount\": 0,",
-          "    \"draftCount\": 0,",
-          "    \"publishedCount\": 0,",
-          "    \"rejectedCount\": 0,",
-          "    \"sourceTotal\": null,",
-          "    \"lastReviewAt\": null,",
-          "    \"lastSync\": null",
-          "  }",
-          "}"
-        ]
-      },
-      {
-        "title": "Отзывы любой клиники",
-        "note": "Так же работают остальные запросы к отзывам, сборам и аватарке.",
-        "request": [
-          "GET /api/projects/1/reviews?status=published"
-        ],
-        "status": 200,
-        "response": [
-          "{",
-          "  \"ok\": true,",
-          "  \"data\": [",
-          "    {",
-          "      \"id\": 2,",
-          "      \"source\": \"yandex\",",
-          "      \"sourceTitle\": \"Яндекс Карты\",",
-          "      \"externalId\": \"ya-102\",",
-          "      \"status\": \"published\",",
-          "      \"author\": \"Игорь\",",
-          "      \"text\": \"Долго ждал , но врач помог\",",
-          "      \"rating\": 4,",
-          "      \"date\": \"2026-12-21T14:05:10Z\",",
-          "      \"isEdited\": false,",
-          "      \"sourceChanged\": false,",
-          "      \"createdAt\": \"2026-12-29T18:11:35Z\",",
-          "      \"updatedAt\": \"2026-12-29T18:11:35Z\",",
-          "      \"publishedAt\": \"2026-12-29T18:11:35Z\"",
-          "    }",
-          "  ],",
-          "  \"meta\": {",
-          "    \"page\": 1,",
-          "    \"perPage\": 10,",
-          "    \"total\": 2,",
-          "    \"pagesCount\": 1,",
-          "    \"counts\": {",
-          "      \"draft\": 0,",
-          "      \"published\": 2,",
-          "      \"rejected\": 0",
-          "    }",
-          "  }",
-          "}"
-        ]
-      },
-      {
-        "title": "Удалить клинику",
-        "note": "Вместе с отзывами, входом и ключом. Вернуть нельзя.",
-        "request": [
-          "DELETE /api/projects/2"
-        ],
-        "status": 200,
-        "response": [
-          "{",
-          "  \"ok\": true,",
-          "  \"data\": {",
-          "    \"id\": 2",
           "  }",
           "}"
         ]

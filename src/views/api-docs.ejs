@@ -10,44 +10,55 @@
 	<h2 class="panel__title">Как подключиться</h2>
 	<table class="api-table">
 		<tr><th>Адрес</th><td><code><%= apiUrl %></code></td></tr>
-		<tr><th>Ключ</th><td>
-			Заголовок в каждом запросе: <code>Authorization: Bearer &lt;ключ&gt;</code>.<br>
-			<b>Ключ клиники</b> видит только её отзывы, создаётся в настройках <a href="/projects">проекта</a>.<br>
-			<b>Ключ админа</b> управляет всеми клиниками, создаётся в <a href="/settings">Настройках</a>.
+		<tr><th>Авторизация</th><td>
+			Заголовок <code>Authorization: Bearer &lt;ключ&gt;</code><br>
+			Ключ клиники: доступ к одной клинике, создаётся в настройках <a href="/projects">проекта</a><br>
+			Ключ админа: доступ ко всем клиникам, создаётся в <a href="/settings">Настройках</a>
 		</td></tr>
-		<tr><th>Запрос</th><td>Тело в JSON с заголовком <code>Content-Type: application/json</code>. Если тела нет, заголовок не нужен.</td></tr>
-		<tr><th>Ответ</th><td>Успех: <code>{"ok": true, "data": ...}</code>. Ошибка: <code>{"ok": false, "error": {"code": ..., "message": ...}}</code>. Даты в UTC.</td></tr>
-		<tr><th>Списки</th><td>По страницам: <code>?page=2&amp;perPage=20</code>, по умолчанию 10, максимум 100. В <code>meta</code> номер страницы и сколько всего. В примерах ниже от каждого списка оставлен один элемент.</td></tr>
-		<tr><th>Ошибки</th><td>
-			<code>400</code> неверные данные, в <code>error.fields</code> указано, какое поле не так<br>
-			<code>401</code> нет ключа или он неверный<br>
-			<code>403</code> ключ не тот: нужен ключ админа или, наоборот, клиники<br>
-			<code>404</code> такого адреса или объекта нет, или он из другого проекта<br>
-			<code>409</code> сбор отзывов уже идёт<br>
-			<code>500</code> ошибка на стороне сервиса
+		<tr><th>Тело запроса</th><td>JSON, заголовок <code>Content-Type: application/json</code>. Без тела заголовок не передаётся</td></tr>
+		<tr><th>Успешный ответ</th><td><code>200 {"ok": true, "data": ..., "meta": ...}</code>. <code>meta</code> есть только у постраничных списков: <code>page</code>, <code>perPage</code>, <code>total</code>, <code>pagesCount</code></td></tr>
+		<tr><th>Ошибка</th><td><code>{"ok": false, "error": {"code": ..., "message": ..., "fields": ...}}</code></td></tr>
+		<tr><th>Коды ошибок</th><td>
+			<code>400 validation_failed</code> неверные значения, поля перечислены в <code>fields</code><br>
+			<code>400 bad_request</code> запрос не разобран, например неверный JSON<br>
+			<code>401 unauthorized</code> ключа нет или он недействителен<br>
+			<code>403 forbidden</code> ключ другого типа: нужен ключ админа или ключ клиники<br>
+			<code>404 not_found</code> адрес или объект не найден<br>
+			<code>409 conflict</code> сбор отзывов уже идёт<br>
+			<code>500 server_error</code> внутренняя ошибка
 		</td></tr>
+		<tr><th>Статусы отзыва</th><td><code>draft</code> черновик, <code>published</code> опубликован и отдаётся на сайт, <code>rejected</code> отклонён</td></tr>
+		<tr><th>Даты</th><td>UTC, ISO 8601: <code>2026-12-20T09:20:39Z</code></td></tr>
+		<tr><th>Примеры</th><td>Массивы в ответах сокращены до одного элемента</td></tr>
 	</table>
 </section>
 
+<% const PARAMS = [['path', 'Параметры пути'], ['query', 'Параметры строки запроса'], ['body', 'Поля тела']]; %>
 <% sections.forEach((section, index) => { %>
 	<section class="panel">
 		<button type="button" class="api-section__head collapsed" data-bs-toggle="collapse" data-bs-target="#api-section-<%= index %>" aria-expanded="false">
 			<span class="panel__title"><%= index + 1 %>. <%= section.title %></span>
-			<span class="custom-badge status-<%= section.key === 'Ключ админа' ? 'orange' : 'blue' %>"><%= section.key %></span>
 			<i class="feather-chevron-down api-section__arrow"></i>
 		</button>
-		<p class="panel__empty"><%= section.text %></p>
 		<div class="collapse" id="api-section-<%= index %>">
 			<% for (const example of section.examples) { %>
 				<table class="api-table api-example">
 					<tr>
 						<td colspan="2" class="api-example__head">
-							<span class="api-example__title"><%= example.title %></span>
-							<% if (example.note) { %><span class="api-example__note"><%= example.note %></span><% } %>
+							<code class="api-example__title"><%= example.endpoint %></code>
+							<span class="api-example__note"><%= example.text %></span>
 						</td>
 					</tr>
-					<tr><th>Запрос</th><td><pre><%= example.request.join('\n') %></pre></td></tr>
-					<tr><th>Ответ</th><td><pre><%= example.response.join('\n') %></pre></td></tr>
+					<% for (const [place, title] of PARAMS) { %>
+						<% if (!example.params[place]) continue; %>
+						<tr><th><%= title %></th><td>
+							<% for (const param of example.params[place]) { %>
+								<div class="api-param"><code><b><%= param.name %></b></code> <span class="text-muted-2"><%= param.type %><%= param.note ? `, ${param.note}` : '' %></span><br><%= param.text %><% if (param.values.length > 0) { %> (<% param.values.forEach((value, i) => { %><%= i > 0 ? ', ' : '' %><code><%= value %></code><% }) %>)<% } %><% if (param.byDefault) { %>. По умолчанию <code><%= param.byDefault %></code><% } %></div>
+							<% } %>
+						</td></tr>
+					<% } %>
+					<tr><th>Пример запроса</th><td><pre><%= example.request.join('\n') %></pre></td></tr>
+					<tr><th>Пример ответа</th><td><pre><%= example.response.join('\n') %></pre></td></tr>
 				</table>
 			<% } %>
 		</div>
